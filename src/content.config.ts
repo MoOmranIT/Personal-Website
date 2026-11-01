@@ -25,7 +25,6 @@ const blog = defineCollection({
     showHeroImage: z.boolean().optional().default(true),
     featured: z.boolean().default(false),
     featuredOrder: z.number().int().positive().optional(),
-    indexable: z.boolean().default(false),
     draft: z.boolean().default(false)
   })
 });

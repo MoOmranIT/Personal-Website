@@ -11,9 +11,11 @@ const escapeXml = (value: string) => value
   .replace(/'/g, '&apos;');
 
 export async function GET() {
-  const articles = await getCollection('blog', ({ data }) => !data.draft && data.indexable);
-  const landingLoc = `${siteConfig.url}blog/`;
-  const landingEntry = `  <url>\n    <loc>${escapeXml(landingLoc)}</loc>\n  </url>`;
+  const articles = await getCollection('blog', ({ data }) => !data.draft);
+  const landingEntries = [
+    `${siteConfig.url}blog/`,
+    `${siteConfig.url}ar/blog/`,
+  ].map((landingLoc) => `  <url>\n    <loc>${escapeXml(landingLoc)}</loc>\n  </url>`);
 
   const articleEntries = articles
     .map((article) => {
@@ -25,7 +27,7 @@ export async function GET() {
       return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`;
     });
 
-  const urls = [landingEntry, ...articleEntries].sort((a, b) => a.localeCompare(b));
+  const urls = [...landingEntries, ...articleEntries].sort((a, b) => a.localeCompare(b));
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',

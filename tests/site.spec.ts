@@ -1,5 +1,36 @@
 import { expect, test } from '@playwright/test';
 
+const SITE_ORIGIN = 'https://dr-khaledalmohamad.com';
+
+const PUBLISHED_EN_ARTICLE_PATHS = [
+  '/blog/ai-brains-scalable-ecosystem-award/',
+  '/blog/business-growth-strategy-practical-guide/',
+  '/blog/customer-signal-hidden-in-plain-sight-en/',
+  '/blog/growth-starts-with-strategic-questions-en/',
+  '/blog/how-to-build-business-growth-strategy-step-by-step/',
+  '/blog/leadership-through-change-en/',
+  '/blog/opportunity-to-business-development-system-en/',
+  '/blog/positioning-before-promotion-en/',
+  '/blog/strategy-meets-the-market-en/',
+];
+
+const PUBLISHED_AR_ARTICLE_PATHS = [
+  '/ar/blog/ai-brains-award/',
+  '/ar/blog/customer-signal-hidden-in-plain-sight-ar/',
+  '/ar/blog/growth-starts-with-strategic-questions-ar/',
+  '/ar/blog/leadership-through-change-ar/',
+  '/ar/blog/opportunity-to-business-development-system-ar/',
+  '/ar/blog/positioning-before-promotion-ar/',
+  '/ar/blog/strategy-meets-the-market-ar/',
+];
+
+const EXPECTED_BLOG_SITEMAP_URLS = [
+  `${SITE_ORIGIN}/blog/`,
+  `${SITE_ORIGIN}/ar/blog/`,
+  ...PUBLISHED_EN_ARTICLE_PATHS.map((path) => `${SITE_ORIGIN}${path}`),
+  ...PUBLISHED_AR_ARTICLE_PATHS.map((path) => `${SITE_ORIGIN}${path}`),
+];
+
 test.describe('Bilingual pages', () => {
   test('blog landing pages render localized collections', async ({ page }) => {
     await page.goto('/blog/');
@@ -23,10 +54,9 @@ test.describe('Bilingual pages', () => {
     await expect(page.locator('#blog-grid-heading')).toHaveText('تصفح المقالات');
     await expect(page.locator('header nav[aria-label="Primary"] a[href="/ar/blog/"]')).toHaveText('المدونة');
     await expect(page.locator('footer a[href="/ar/blog/"]')).toHaveText('المدونة');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow, max-image-preview:large');
     await expect(page.locator('.blog-card a[href="/ar/blog/ai-brains-award/"]')).toBeVisible();
     await expect(page.locator('.blog-card img[src="/images/blog1.webp"]')).toBeVisible();
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow/);
   });
 
   test('blog featured slider auto-rotates every three seconds in EN and AR', async ({ page }) => {
@@ -127,7 +157,7 @@ test.describe('Bilingual pages', () => {
     await expect(page.locator('footer a[href="/#contact"]')).toBeAttached();
     await expect(page.locator('header nav[aria-label="Primary"] a[href="/blog/"]')).toHaveText('Blog');
     await expect(page.locator('footer a[href="/blog/"]')).toHaveText('Blog');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow, max-image-preview:large/);
     await expect(page.locator('.blog-article-page h1')).toHaveText('Growth That Starts With the Right Strategic Questions');
 
     await page.goto('/blog/ai-brains-scalable-ecosystem-award/');
@@ -151,7 +181,7 @@ test.describe('Bilingual pages', () => {
     await expect(page.locator('footer a[href="/ar/#contact"]')).toBeAttached();
     await expect(page.locator('header nav[aria-label="Primary"] a[href="/ar/blog/"]')).toHaveText('المدونة');
     await expect(page.locator('footer a[href="/ar/blog/"]')).toHaveText('المدونة');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow, max-image-preview:large/);
 
     await page.goto('/blog/ai-brains-scalable-ecosystem-award/');
     await expect(page.locator('.blog-article-page h1')).toHaveText('AI Brains: From Ideas to a Scalable Ecosystem of Brands and Products');
@@ -170,33 +200,33 @@ test.describe('Bilingual pages', () => {
 
     await page.goto('/blog/growth-starts-with-strategic-questions-en/');
     const demoPosting = await page.locator('script[type="application/ld+json"]').allTextContents();
-    expect(demoPosting.some((content) => content.includes('"@type":"BlogPosting"'))).toBe(false);
+    expect(demoPosting.some((content) => content.includes('"@type":"BlogPosting"'))).toBe(true);
   });
 
-  test('selective Blog sitemap exposes indexable landing and articles', async ({ request }) => {
+  test('Blog sitemap lists both blog landings and every published article once', async ({ request }) => {
     const response = await request.get('/blog-sitemap.xml');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/xml');
     const xml = await response.text();
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-    expect(xml.match(/<url>/g)?.length).toBe(5);
-    expect(xml).toContain('https://dr-khaledalmohamad.com/blog/');
-    expect(xml).toContain('https://dr-khaledalmohamad.com/blog/ai-brains-scalable-ecosystem-award/');
-    expect(xml).toContain('https://dr-khaledalmohamad.com/blog/business-growth-strategy-practical-guide/');
-    expect(xml).toContain('https://dr-khaledalmohamad.com/blog/how-to-build-business-growth-strategy-step-by-step/');
-    expect(xml).toContain('https://dr-khaledalmohamad.com/ar/blog/ai-brains-award/');
-    expect(xml).not.toContain('growth-starts-with-strategic-questions');
-    expect(xml).not.toContain('strategy-meets-the-market');
-    expect(xml).not.toContain('https://dr-khaledalmohamad.com/ar/blog/</loc>');
-    for (const url of [
-      'https://dr-khaledalmohamad.com/blog/',
-      'https://dr-khaledalmohamad.com/blog/ai-brains-scalable-ecosystem-award/',
-      'https://dr-khaledalmohamad.com/ar/blog/ai-brains-award/',
-      'https://dr-khaledalmohamad.com/blog/business-growth-strategy-practical-guide/',
-      'https://dr-khaledalmohamad.com/blog/how-to-build-business-growth-strategy-step-by-step/',
-    ]) {
+    expect(xml.match(/<url>/g)?.length).toBe(EXPECTED_BLOG_SITEMAP_URLS.length);
+    for (const url of EXPECTED_BLOG_SITEMAP_URLS) {
       expect(xml.match(new RegExp(`<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>`, 'g'))?.length).toBe(1);
+    }
+  });
+
+  test('all published blog articles are indexable with self-canonical and BlogPosting JSON-LD', async ({ page }) => {
+    for (const path of [...PUBLISHED_EN_ARTICLE_PATHS, ...PUBLISHED_AR_ARTICLE_PATHS]) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(200);
+      expect(response?.headers()['x-robots-tag'] ?? '', path).not.toMatch(/noindex/i);
+      await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute('content', /index, follow, max-image-preview:large/);
+      await expect(page.locator('meta[name="robots"]'), path).not.toHaveAttribute('content', /noindex/);
+      const canonical = `${SITE_ORIGIN}${path}`;
+      await expect(page.locator('link[rel="canonical"]'), path).toHaveAttribute('href', canonical);
+      const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
+      expect(jsonLd.some((content) => content.includes('"@type":"BlogPosting"')), path).toBe(true);
     }
   });
 
@@ -215,19 +245,24 @@ test.describe('Bilingual pages', () => {
     expect(canonicalHref).not.toContain('https\\://');
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://dr-khaledalmohamad.com/blog/');
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/');
-    await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveCount(0);
+    await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/ar/blog/');
     await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/');
 
     const sitemapResponse = await request.get('/blog-sitemap.xml');
     expect(await sitemapResponse.text()).toContain('https://dr-khaledalmohamad.com/blog/');
   });
 
-  test('Arabic blog landing remains noindex and out of Blog sitemap', async ({ page, request }) => {
+  test('Arabic blog landing is indexable with reciprocal hreflang and Blog sitemap entry', async ({ page, request }) => {
     const response = await page.goto('/ar/blog/');
     expect(response?.status()).toBe(200);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow, max-image-preview:large/);
+    expect(response?.headers()['x-robots-tag'] ?? '').not.toMatch(/noindex/i);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow, max-image-preview:large');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/ar/blog/');
+    await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/ar/blog/');
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/');
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/');
     const xml = await (await request.get('/blog-sitemap.xml')).text();
-    expect(xml).not.toContain('https://dr-khaledalmohamad.com/ar/blog/</loc>');
+    expect(xml).toContain('https://dr-khaledalmohamad.com/ar/blog/</loc>');
   });
 
   test('Blog production articles indexing headers and hreflang clusters', async ({ page }) => {
@@ -258,7 +293,8 @@ test.describe('Bilingual pages', () => {
     await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/ai-brains-scalable-ecosystem-award/');
 
     await page.goto('/blog/growth-starts-with-strategic-questions-en/');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex, follow, max-image-preview:large/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow, max-image-preview:large/);
+    await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/ar/blog/growth-starts-with-strategic-questions-ar/');
   });
 
   test('robots declares both base and selective Blog sitemaps without blocking Blog', async ({ request }) => {

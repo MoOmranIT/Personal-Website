@@ -48,12 +48,12 @@ const blogPosting = {
   imageAlt={article.data.imageAlt}
   lang="en"
   dir="ltr"
-  robots={article.data.indexable ? 'index, follow' : 'noindex, follow'}
+  robots="index, follow"
   canonical={canonical}
   translations={counterpart ? { en: { href: canonical }, ar: { href: `${siteConfig.url}ar/blog/${counterpart.data.slug}/` } } : { en: { href: canonical } }}
   xDefaultHref={canonical}
 >
-  {article.data.indexable && <script slot="head" type="application/ld+json" set:html={JSON.stringify(blogPosting)} />}
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(blogPosting)} />
   <Header translations={en.nav} currentLang="en" languageSwitcherHref={counterpart ? `/ar/blog/${counterpart.data.slug}/` : '/ar/blog/'} isBlog />
   <BlogArticle article={article} body={Content} counterpart={counterpart} lang="en" />
   <Footer translations={en} lang="en" isBlog />

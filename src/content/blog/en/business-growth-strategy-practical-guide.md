@@ -7,7 +7,6 @@ excerpt: "A business growth strategy is a structured approach to deciding where 
 category: "Growth Strategy"
 publishedAt: 2026-10-27
 featured: false
-indexable: true
 draft: false
 image: "/images/business-growth-strategy-practical-guide.webp"
 imageAlt: "Glass presentation board displaying a comprehensive Business Growth Strategy diagram in a modern corporate meeting room."

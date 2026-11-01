@@ -9,7 +9,6 @@ publishedAt: 2026-10-04
 image: "/images/blog1.webp"
 imageAlt: "AI Brains في مؤتمر الجودة والابتكار والذكاء الاصطناعي"
 featured: false
-indexable: true
 draft: false
 ---
 

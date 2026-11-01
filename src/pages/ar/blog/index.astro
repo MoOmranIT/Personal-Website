@@ -17,8 +17,9 @@ const articles = (await getCollection('blog', ({ data }) => data.lang === 'ar' &
   twitterDescription="مقالات ورؤى في تطوير الأعمال، الاستراتيجية، التسويق، القيادة والنمو المستدام."
   lang="ar"
   dir="rtl"
-  robots="noindex, follow"
+  robots="index, follow"
   canonical={`${siteConfig.url}ar/blog/`}
+  xDefaultHref={`${siteConfig.url}blog/`}
   translations={{ en: { href: `${siteConfig.url}blog/` }, ar: { href: `${siteConfig.url}ar/blog/` } }}
 >
   <Header translations={ar.nav} currentLang="ar" blogHref="/ar/blog/" isBlog />

@@ -7,7 +7,6 @@ excerpt: "A business growth strategy helps businesses move beyond guesswork by i
 category: "Growth Strategy"
 publishedAt: 2026-10-28
 featured: false
-indexable: true
 draft: false
 image: "/images/build-business-growth-strategy-step-by-step.webp"
 imageAlt: "An isometric step-by-step workflow diagram outlining the process of Building a Business Growth Strategy in 7 key steps."

@@ -20,7 +20,10 @@ const articles = (await getCollection('blog', ({ data }) => data.lang === 'en' &
   robots="index, follow"
   canonical={`${siteConfig.url}blog/`}
   xDefaultHref={`${siteConfig.url}blog/`}
-  translations={{ en: { href: `${siteConfig.url}blog/` } }}
+  translations={{
+    en: { href: `${siteConfig.url}blog/` },
+    ar: { href: `${siteConfig.url}ar/blog/` },
+  }}
 >
   <Header translations={en.nav} currentLang="en" blogHref="/blog/" isBlog />
   <BlogLanding articles={articles} lang="en" />

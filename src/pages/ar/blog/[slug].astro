@@ -47,12 +47,12 @@ const blogPosting = {
   image={article.data.image}
   lang="ar"
   dir="rtl"
-  robots={article.data.indexable ? 'index, follow' : 'noindex, follow'}
+  robots="index, follow"
   canonical={canonical}
   translations={counterpart ? { en: { href: `${siteConfig.url}blog/${counterpart.data.slug}/` }, ar: { href: canonical } } : { ar: { href: canonical } }}
-  xDefaultHref={counterpart ? `${siteConfig.url}blog/${counterpart.data.slug}/` : undefined}
+  xDefaultHref={counterpart ? `${siteConfig.url}blog/${counterpart.data.slug}/` : `${siteConfig.url}ar/blog/${article.data.slug}/`}
 >
-  {article.data.indexable && <script slot="head" type="application/ld+json" set:html={JSON.stringify(blogPosting)} />}
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(blogPosting)} />
   <Header translations={ar.nav} currentLang="ar" languageSwitcherHref={counterpart ? `/blog/${counterpart.data.slug}/` : '/blog/'} isBlog />
   <BlogArticle article={article} body={Content} counterpart={counterpart} lang="ar" />
   <Footer translations={ar} lang="ar" isBlog />
