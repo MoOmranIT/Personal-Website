@@ -1,8 +1,8 @@
 ---
 title: "How to Build a Business Growth Strategy: A Step-by-Step Guide"
-slug: "how-to-build-business-growth-strategy-step-by-step"
+slug: "how-to-build-business-growth-strategy"
 lang: en
-translationKey: "how-to-build-business-growth-strategy-step-by-step"
+translationKey: "how-to-build-business-growth-strategy"
 excerpt: "A business growth strategy helps businesses move beyond guesswork by identifying the right opportunities, setting measurable objectives, and directing resources toward initiatives that create lasting value."
 category: "Growth Strategy"
 publishedAt: 2026-10-28

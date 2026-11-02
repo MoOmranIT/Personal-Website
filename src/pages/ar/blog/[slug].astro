@@ -50,7 +50,7 @@ const blogPosting = {
   robots="index, follow"
   canonical={canonical}
   translations={counterpart ? { en: { href: `${siteConfig.url}blog/${counterpart.data.slug}/` }, ar: { href: canonical } } : { ar: { href: canonical } }}
-  xDefaultHref={counterpart ? `${siteConfig.url}blog/${counterpart.data.slug}/` : `${siteConfig.url}ar/blog/${article.data.slug}/`}
+  xDefaultHref={counterpart ? `${siteConfig.url}blog/${counterpart.data.slug}/` : `${siteConfig.url}blog/`}
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(blogPosting)} />
   <Header translations={ar.nav} currentLang="ar" languageSwitcherHref={counterpart ? `/blog/${counterpart.data.slug}/` : '/blog/'} isBlog />

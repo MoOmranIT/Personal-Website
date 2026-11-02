@@ -4,10 +4,10 @@ const SITE_ORIGIN = 'https://dr-khaledalmohamad.com';
 
 const PUBLISHED_EN_ARTICLE_PATHS = [
   '/blog/ai-brains-scalable-ecosystem-award/',
-  '/blog/business-growth-strategy-practical-guide/',
+  '/blog/business-growth-strategy/',
   '/blog/customer-signal-hidden-in-plain-sight-en/',
   '/blog/growth-starts-with-strategic-questions-en/',
-  '/blog/how-to-build-business-growth-strategy-step-by-step/',
+  '/blog/how-to-build-business-growth-strategy/',
   '/blog/leadership-through-change-en/',
   '/blog/opportunity-to-business-development-system-en/',
   '/blog/positioning-before-promotion-en/',
@@ -272,15 +272,15 @@ test.describe('Bilingual pages', () => {
       expect(response?.headers()['x-robots-tag'] ?? '').not.toMatch(/noindex/i);
     };
 
-    await assertNoNoindexHeader('/blog/business-growth-strategy-practical-guide/');
+    await assertNoNoindexHeader('/blog/business-growth-strategy/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow, max-image-preview:large/);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/business-growth-strategy-practical-guide/');
-    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/business-growth-strategy-practical-guide/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/business-growth-strategy/');
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/business-growth-strategy/');
     await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveCount(0);
-    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/business-growth-strategy-practical-guide/');
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/business-growth-strategy/');
 
-    await assertNoNoindexHeader('/blog/how-to-build-business-growth-strategy-step-by-step/');
-    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/how-to-build-business-growth-strategy-step-by-step/');
+    await assertNoNoindexHeader('/blog/how-to-build-business-growth-strategy/');
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/how-to-build-business-growth-strategy/');
 
     await page.goto('/blog/ai-brains-scalable-ecosystem-award/');
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/blog/ai-brains-scalable-ecosystem-award/');
@@ -316,7 +316,7 @@ test.describe('Bilingual pages', () => {
   });
 
   test('business growth strategy article integrates responsive image and callouts', async ({ page }) => {
-    await page.goto('/blog/business-growth-strategy-practical-guide/');
+    await page.goto('/blog/business-growth-strategy/');
 
     const articleImages = page.locator('.blog-article-body img');
     await expect(articleImages).toHaveCount(1);
@@ -370,7 +370,7 @@ test.describe('Bilingual pages', () => {
     await expect(cardImage).toBeVisible();
   });
   test('second business growth strategy article is English-only and renders responsive image', async ({ page }) => {
-    await page.goto('/blog/how-to-build-business-growth-strategy-step-by-step/');
+    await page.goto('/blog/how-to-build-business-growth-strategy/');
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('.blog-article-page h1')).toHaveText('How to Build a Business Growth Strategy: A Step-by-Step Guide');
@@ -378,8 +378,8 @@ test.describe('Bilingual pages', () => {
     await expect(page.locator('.blog-article-body img')).toHaveCount(1);
     await expect(page.locator('.blog-article-hero')).toHaveCount(0);
     await expect(page.locator('a.blog-back-link')).toHaveAttribute('href', '/blog/');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /blog\/how-to-build-business-growth-strategy-step-by-step\//);
-    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /blog\/how-to-build-business-growth-strategy-step-by-step\//);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /blog\/how-to-build-business-growth-strategy\//);
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /blog\/how-to-build-business-growth-strategy\//);
     await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveCount(0);
     await expect(page.locator('a.blog-language-link')).toHaveCount(0);
     await expect(page.locator('[data-language-switch]')).toHaveAttribute('href', '/ar/blog/');
@@ -431,7 +431,7 @@ test.describe('Bilingual pages', () => {
 
 
   test('business growth strategy article 1 restores approved hyperlinks', async ({ page }) => {
-    await page.goto('/blog/business-growth-strategy-practical-guide/');
+    await page.goto('/blog/business-growth-strategy/');
     const prose = page.locator('[data-article-prose]');
     const approvedLinks = [
       { text: 'Dr. Khaled Al Mohammad’s website', href: 'https://dr-khaledalmohamad.com/#home' },
@@ -453,14 +453,22 @@ test.describe('Bilingual pages', () => {
     expect(emptyAnchorCount).toBe(0);
 
     const firstLink = prose.locator('a').first();
+    const resting = await firstLink.evaluate((el) => getComputedStyle(el));
+    expect(resting.color).toBe('rgb(141, 106, 22)');
+    expect(resting.fontWeight).toBe('600');
+    expect(resting.textDecorationLine).toBe('none');
+    expect(resting.backgroundImage).toContain('linear-gradient');
+
     await firstLink.focus();
     await expect(firstLink).toBeFocused();
-    const linkStyles = await firstLink.evaluate((el) => getComputedStyle(el));
-    expect(linkStyles.textDecorationLine).toContain('underline');
+    await expect.poll(async () => firstLink.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(11, 28, 57)');
+    const focused = await firstLink.evaluate((el) => getComputedStyle(el));
+    expect(focused.textDecorationLine).toBe('none');
+    expect(focused.backgroundImage).toContain('linear-gradient');
   });
 
   test('business growth strategy article 2 restores approved hyperlinks', async ({ page }) => {
-    await page.goto('/blog/how-to-build-business-growth-strategy-step-by-step/');
+    await page.goto('/blog/how-to-build-business-growth-strategy/');
     const prose = page.locator('[data-article-prose]');
     const approvedLinks = [
       { text: /Dr\. Khaled Al Mohammad['\u2019]s professional profile/, href: 'https://dr-khaledalmohamad.com/' },
@@ -483,12 +491,12 @@ test.describe('Bilingual pages', () => {
   test('business growth strategy article 1 semantic structure', async ({ page }) => {
     for (const width of [375, 768, 1280, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/blog/business-growth-strategy-practical-guide/');
+      await page.goto('/blog/business-growth-strategy/');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
       expect(overflow, `overflow at ${width}px`).toBe(false);
     }
 
-    await page.goto('/blog/business-growth-strategy-practical-guide/');
+    await page.goto('/blog/business-growth-strategy/');
     const prose = page.locator('[data-article-prose]');
     await expect(page.locator('.blog-article-page h1')).toHaveCount(1);
     await expect(page.locator('.blog-article-page h1')).toHaveText('What Is a Business Growth Strategy: A Practical Guide');
@@ -521,12 +529,12 @@ test.describe('Bilingual pages', () => {
   test('business growth strategy article 2 semantic structure', async ({ page }) => {
     for (const width of [375, 768, 1280, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/blog/how-to-build-business-growth-strategy-step-by-step/');
+      await page.goto('/blog/how-to-build-business-growth-strategy/');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
       expect(overflow, `overflow at ${width}px`).toBe(false);
     }
 
-    await page.goto('/blog/how-to-build-business-growth-strategy-step-by-step/');
+    await page.goto('/blog/how-to-build-business-growth-strategy/');
     const prose = page.locator('[data-article-prose]');
     await expect(page.locator('.blog-article-page h1')).toHaveCount(1);
     await expect(prose.locator('h2', { hasText: 'How to Build a Business Growth Strategy in 7 Steps?' })).toHaveCount(1);
@@ -557,13 +565,13 @@ test.describe('Bilingual pages', () => {
 
   test('business growth strategy articles share one article prose callout system', async ({ page }) => {
     for (const path of [
-      '/blog/business-growth-strategy-practical-guide/',
-      '/blog/how-to-build-business-growth-strategy-step-by-step/',
+      '/blog/business-growth-strategy/',
+      '/blog/how-to-build-business-growth-strategy/',
     ]) {
       await page.goto(path);
       const prose = page.locator('[data-article-prose].blog-article-body');
       await expect(prose).toHaveCount(1);
-      await expect(prose.locator('blockquote')).toHaveCount(path.includes('practical-guide') ? 6 : 5);
+      await expect(prose.locator('blockquote')).toHaveCount(path === '/blog/business-growth-strategy/' ? 6 : 5);
       const calloutStyles = await prose.locator('blockquote').first().evaluate((el) => {
         const styles = getComputedStyle(el);
         return {

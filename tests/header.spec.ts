@@ -259,7 +259,7 @@ test.describe('Header navigation', () => {
       { path: '/ar/', href: '/', label: 'Switch language to English' },
       { path: '/blog/', href: '/ar/blog/', label: 'Switch language to Arabic' },
       { path: '/ar/blog/', href: '/blog/', label: 'Switch language to English' },
-      { path: '/blog/how-to-build-business-growth-strategy-step-by-step/', href: '/ar/blog/', label: 'Switch language to Arabic' },
+      { path: '/blog/how-to-build-business-growth-strategy/', href: '/ar/blog/', label: 'Switch language to Arabic' },
       { path: '/blog/ai-brains-scalable-ecosystem-award/', href: '/ar/blog/ai-brains-award/', label: 'Switch language to Arabic' },
       { path: '/ar/blog/ai-brains-award/', href: '/blog/ai-brains-scalable-ecosystem-award/', label: 'Switch language to English' },
     ];

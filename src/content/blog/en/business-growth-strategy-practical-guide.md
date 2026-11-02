@@ -1,8 +1,8 @@
 ---
 title: "What Is a Business Growth Strategy: A Practical Guide"
-slug: "business-growth-strategy-practical-guide"
+slug: "business-growth-strategy"
 lang: en
-translationKey: "business-growth-strategy-practical-guide"
+translationKey: "business-growth-strategy"
 excerpt: "A business growth strategy is a structured approach to deciding where a company should grow, which opportunities deserve investment, and how expansion can strengthen its long-term performance."
 category: "Growth Strategy"
 publishedAt: 2026-10-27

@@ -18,5 +18,15 @@ export default defineConfig({
       return !url.includes('/blog/');
     }
   })],
+  redirects: {
+    '/blog/business-growth-strategy-practical-guide/': {
+      status: 301,
+      destination: '/blog/business-growth-strategy/'
+    },
+    '/blog/how-to-build-business-growth-strategy-step-by-step/': {
+      status: 301,
+      destination: '/blog/how-to-build-business-growth-strategy/'
+    }
+  },
   adapter: node({ mode: 'standalone' })
 });
