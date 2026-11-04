@@ -9,8 +9,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "start": "node dist/server/entry.mjs",
+    "build": "node scripts/clean-dist.mjs && astro build",
+    "start": "node scripts/remove-stale-prerendered-routes.mjs && node dist/server/entry.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

@@ -297,6 +297,19 @@ test.describe('Bilingual pages', () => {
     await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveAttribute('href', 'https://dr-khaledalmohamad.com/ar/blog/growth-starts-with-strategic-questions-ar/');
   });
 
+  test('retired growth article URLs redirect to the short canonicals', async ({ request }) => {
+    const redirects = [
+      ['/blog/business-growth-strategy-practical-guide/', '/blog/business-growth-strategy/'],
+      ['/blog/how-to-build-business-growth-strategy-step-by-step/', '/blog/how-to-build-business-growth-strategy/']
+    ];
+
+    for (const [from, to] of redirects) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect([301, 308], from).toContain(response.status());
+      expect(response.headers().location, from).toContain(to);
+    }
+  });
+
   test('robots declares both base and selective Blog sitemaps without blocking Blog', async ({ request }) => {
     const response = await request.get('/robots.txt');
     expect(response.status()).toBe(200);

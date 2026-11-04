@@ -16,7 +16,7 @@ export default defineConfig({
     }
   ],
   webServer: {
-    command: 'npm run build && node dist/server/entry.mjs',
+    command: 'npm run build && npm start',
     url: 'http://localhost:4321',
     reuseExistingServer: false,
     timeout: 120_000
