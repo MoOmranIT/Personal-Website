@@ -1,0 +1,24 @@
+---
+export const prerender = true;
+
+import SitePage from '../../../layouts/SitePage.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Ventures from '../../../components/Ventures.astro';
+import { siteConfig } from '../../../scripts/siteConfig';
+import { resolvePageSeo } from '../../../scripts/pageSeo';
+import { ar } from '../../../i18n/ar';
+
+const seo = resolvePageSeo('ar', 'ventures');
+---
+
+<SitePage
+  lang="ar"
+  currentPage="ventures"
+  title={seo.title}
+  description={seo.description}
+  canonical={`${siteConfig.url}ar/ventures/`}
+  translations={ar}
+>
+  <PageHero title={seo.h1} subtitle="منظومة AI Brains والمنتجات والمشاريع." />
+  <Ventures translations={ar} lang="ar" />
+</SitePage>

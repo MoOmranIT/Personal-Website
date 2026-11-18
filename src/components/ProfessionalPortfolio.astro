@@ -1,4 +1,6 @@
 ---
+import { pagePath, pageSectionHref } from '../scripts/pageRoutes';
+
 interface Role {
   position?: string;
   organization?: string;
@@ -25,7 +27,12 @@ interface Props {
 
 const { translations = {}, lang = 'en' } = Astro.props;
 const isAr = lang === 'ar';
+const l = isAr ? 'ar' : 'en';
 const t = translations.professionalPortfolio || {};
+const venturesHref = pagePath(l, 'ventures');
+const trainingHref = pageSectionHref(l, 'expertise', 'training');
+const successHref = pageSectionHref(l, 'proof-insights', 'success');
+const booksHref = pageSectionHref(l, 'proof-insights', 'books');
 
 const defaultExecutiveRoles: Role[] = [
   {
@@ -176,7 +183,7 @@ const booksCta = t.books?.cta || 'Explore the books';
           </div>
           <div class="mt-10">
             <a
-              href="#ventures"
+              href={venturesHref}
               class="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-navy/90"
             >
               {innovationCta}
@@ -203,7 +210,7 @@ const booksCta = t.books?.cta || 'Explore the books';
         </div>
         <div class="mt-8">
           <a
-            href="#training"
+            href={trainingHref}
             class="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-navy/90"
           >
             {trainingCta}
@@ -235,7 +242,7 @@ const booksCta = t.books?.cta || 'Explore the books';
         </div>
         <div class="mt-8">
           <a
-            href="#success"
+            href={successHref}
             class="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-navy/90"
           >
               {businessCta}
@@ -262,7 +269,7 @@ const booksCta = t.books?.cta || 'Explore the books';
       </div>
       <div class="mt-10 text-center">
         <a
-          href="#books"
+          href={booksHref}
           class="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-navy/90"
         >
           {booksCta}

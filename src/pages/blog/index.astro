@@ -25,7 +25,7 @@ const articles = (await getCollection('blog', ({ data }) => data.lang === 'en' &
     ar: { href: `${siteConfig.url}ar/blog/` },
   }}
 >
-  <Header translations={en.nav} currentLang="en" blogHref="/blog/" isBlog />
+  <Header translations={en.nav} currentLang="en" currentPage="blog" blogHref="/blog/" isBlog />
   <BlogLanding articles={articles} lang="en" />
   <Footer translations={en} lang="en" isBlog />
 </BaseLayout>

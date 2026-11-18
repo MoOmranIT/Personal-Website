@@ -35,6 +35,7 @@ yarn-error.log*
 
 # Tooling directories
 .kilo/
+scripts/.article-import-staging/
 
 # OS temp/cache
 *.tmp

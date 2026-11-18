@@ -18,12 +18,16 @@ export async function getStaticPaths() {
 const { article, counterpart } = Astro.props;
 const { Content } = await render(article);
 const canonical = `${siteConfig.url}blog/${article.data.slug}/`;
+const pageTitle = article.data.seoTitle?.trim()
+  ? `${article.data.seoTitle.trim()} | Dr. Khaled Al Mohammad`
+  : `${article.data.title} | Dr. Khaled Al Mohammad`;
+const pageDescription = article.data.metaDescription?.trim() || article.data.excerpt;
 const blogPosting = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: article.data.title,
   description: article.data.excerpt,
-  ...(article.data.image ? { image: article.data.imageDescription ? { '@type': 'ImageObject', url: `${siteConfig.url}${article.data.image.replace(/^\//, '')}`, contentUrl: `${siteConfig.url}${article.data.image.replace(/^\//, '')}`, ...(article.data.imageWidth ? { width: article.data.imageWidth } : {}), ...(article.data.imageHeight ? { height: article.data.imageHeight } : {}), name: article.data.imageAlt, description: article.data.imageDescription } : `${siteConfig.url}${article.data.image.replace(/^\//, '')}` } : {}),
+  ...(article.data.image ? { image: article.data.imageDescription ? { '@type': 'ImageObject', url: `${siteConfig.url}${article.data.image.replace(/^\//, '')}`, contentUrl: `${siteConfig.url}${article.data.image.replace(/^\//, '')}`, ...(article.data.imageWidth ? { width: article.data.imageWidth } : {}), ...(article.data.imageHeight ? { height: article.data.imageHeight } : {}), name: article.data.imageTitle ?? article.data.imageAlt, description: article.data.imageDescription } : `${siteConfig.url}${article.data.image.replace(/^\//, '')}` } : {}),
   datePublished: article.data.publishedAt.toISOString().slice(0, 10),
   author: {
     '@type': 'Person',
@@ -40,10 +44,10 @@ const blogPosting = {
 ---
 
 <BaseLayout
-  title={`${article.data.title} | Dr. Khaled Al Mohammad`}
-  description={article.data.excerpt}
-  ogDescription={article.data.excerpt}
-  twitterDescription={article.data.excerpt}
+  title={pageTitle}
+  description={pageDescription}
+  ogDescription={pageDescription}
+  twitterDescription={pageDescription}
   image={article.data.image}
   imageAlt={article.data.imageAlt}
   lang="en"
@@ -54,7 +58,7 @@ const blogPosting = {
   xDefaultHref={canonical}
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(blogPosting)} />
-  <Header translations={en.nav} currentLang="en" languageSwitcherHref={counterpart ? `/ar/blog/${counterpart.data.slug}/` : '/ar/blog/'} isBlog />
+  <Header translations={en.nav} currentLang="en" currentPage="blog" languageSwitcherHref={counterpart ? `/ar/blog/${counterpart.data.slug}/` : '/ar/blog/'} isBlog />
   <BlogArticle article={article} body={Content} counterpart={counterpart} lang="en" />
   <Footer translations={en} lang="en" isBlog />
 </BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import { siteConfig } from '../scripts/siteConfig';
 import BrandMark from './brand/BrandMark.astro';
+import { pagePath, pageSectionHref, type NavPageKey } from '../scripts/pageRoutes';
 
 interface Props {
   translations?: {
@@ -16,6 +17,7 @@ interface Props {
     credentials?: string;
   };
   currentLang?: string;
+  currentPage?: NavPageKey;
   languageSwitcherHref?: string;
   blogHref?: string;
   isBlog?: boolean;
@@ -24,60 +26,69 @@ interface Props {
 const {
   translations = {},
   currentLang = 'en',
+  currentPage: currentPageProp = 'home',
   languageSwitcherHref,
   blogHref,
-  isBlog = false
+  isBlog = false,
 } = Astro.props;
-const lang = currentLang;
+const lang = currentLang as 'en' | 'ar';
 const isAr = lang === 'ar';
+const currentPage = isBlog ? 'blog' : currentPageProp;
 
-const otherLang = languageSwitcherHref || (isAr ? (isBlog ? '/blog/' : '/') : (isBlog ? '/ar/blog/' : '/ar/'));
+const otherLang = languageSwitcherHref || (isAr ? pagePath('en', isBlog ? 'blog' : currentPage) : pagePath('ar', isBlog ? 'blog' : currentPage));
 const languageSwitchLabel = isAr ? 'Switch language to English' : 'Switch language to Arabic';
-const homeHref = isAr ? '/ar/' : '/';
-const sectionHref = (section: string) => {
-  const id = section.includes('#') ? section.split('#').pop() : section.replace(/^#/, '');
-  if (isAr) return `/ar/#${id}`;
-  if (isBlog) return `/#${id}`;
-  return `#${id}`;
-};
+const homeHref = pagePath(lang, 'home');
+const contactHref = pageSectionHref(lang, 'home', 'contact');
 
-const enSimpleLinks = [
-  { href: '#home', label: translations.home || 'Home', id: 'home' },
-];
+const pageHref = (page: NavPageKey) => pagePath(lang, page);
+const expertiseSection = (id: string) => pageSectionHref(lang, 'expertise', id);
+const proofSection = (id: string) => pageSectionHref(lang, 'proof-insights', id);
+
+const navCurrent = (page: NavPageKey) => (currentPage === page ? 'page' : undefined);
 
 const enExpertiseItems = [
-  { href: '#executive-roles', label: 'Current Executive & Advisory Roles', id: 'executive-roles' },
-  { href: '#services', label: 'Services', id: 'services' },
-  { href: '#training', label: 'Training & Executive Education', id: 'training' },
+  { href: expertiseSection('executive-roles'), label: 'Current Executive & Advisory Roles', id: 'executive-roles' },
+  { href: expertiseSection('services'), label: 'Services', id: 'services' },
+  { href: expertiseSection('training'), label: 'Training & Executive Education', id: 'training' },
 ];
 
 const enProofItems = [
-  { href: '#stanford', label: translations.credentials || 'Stanford / Credentials', id: 'stanford' },
-  { href: '#books', label: translations.books || 'My Books', id: 'books' },
-  { href: '#success', label: 'Success Stories', id: 'success' },
-  { href: '#video-testimonials', label: 'Video Testimonials', id: 'video-testimonials' },
-  { href: '#professional-portfolio', label: 'Professional Portfolio', id: 'professional-portfolio' }
+  { href: proofSection('stanford'), label: translations.credentials || 'Stanford / Credentials', id: 'stanford' },
+  { href: proofSection('books'), label: translations.books || 'My Books', id: 'books' },
+  { href: proofSection('success'), label: 'Success Stories', id: 'success' },
+  { href: proofSection('video-testimonials'), label: 'Video Testimonials', id: 'video-testimonials' },
+  { href: proofSection('professional-portfolio'), label: 'Professional Portfolio', id: 'professional-portfolio' },
 ];
 
 const arExpertiseItems = [
-  { href: '/ar/#executive-roles', label: 'المناصب الحالية', id: 'executive-roles' },
-  { href: '/ar/#services', label: 'خدماتنا', id: 'services' },
-  { href: '/ar/#training', label: 'التدريب والتعليم التنفيذي', id: 'training' },
+  { href: expertiseSection('executive-roles'), label: 'المناصب الحالية', id: 'executive-roles' },
+  { href: expertiseSection('services'), label: 'خدماتنا', id: 'services' },
+  { href: expertiseSection('training'), label: 'التدريب والتعليم التنفيذي', id: 'training' },
 ];
 
 const arProofItems = [
-  { href: '/ar/#stanford', label: 'ستانفورد والاعتمادات', id: 'stanford' },
-  { href: '/ar/#books', label: translations.books || 'كتبي', id: 'books' },
-  { href: '/ar/#success', label: 'قصص النجاح', id: 'success' },
-  { href: '/ar/#video-testimonials', label: 'شهادات مصوّرة', id: 'video-testimonials' },
-  { href: '/ar/#professional-portfolio', label: 'معرض أعمالي الاحترافي', id: 'professional-portfolio' },
+  { href: proofSection('stanford'), label: 'ستانفورد والاعتمادات', id: 'stanford' },
+  { href: proofSection('books'), label: translations.books || 'كتبي', id: 'books' },
+  { href: proofSection('success'), label: 'قصص النجاح', id: 'success' },
+  { href: proofSection('video-testimonials'), label: 'شهادات مصوّرة', id: 'video-testimonials' },
+  { href: proofSection('professional-portfolio'), label: 'معرض أعمالي الاحترافي', id: 'professional-portfolio' },
 ];
 
-const contactHref = isAr ? '/ar/#contact' : (isBlog ? '/#contact' : '#contact');
+const expertiseItems = isAr ? arExpertiseItems : enExpertiseItems;
+const proofItems = isAr ? arProofItems : enProofItems;
+
+const mobileNavClass = (page: NavPageKey) =>
+  currentPage === page
+    ? 'block py-3 px-3 rounded-lg bg-navy/[0.06] text-navy font-semibold transition-colors'
+    : 'block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors';
+
+const primaryNavClass = isAr
+  ? 'hidden xl:flex items-center gap-2 2xl:gap-3 font-medium text-sm text-slate-700 min-w-0 header-primary-nav header-primary-nav--ar'
+  : 'hidden xl:flex items-center gap-[1.15rem] 2xl:gap-7 font-medium text-sm text-slate-700 min-w-0 flex-1 justify-start ms-1 2xl:ms-2 header-primary-nav';
 ---
 
 <header id="site-header" class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md transition-all duration-300">
-  <div data-header-bar class="header-bar max-w-[90rem] mx-auto px-3 sm:px-8 flex items-center h-20 gap-2 sm:gap-3">
+  <div data-header-bar class:list={['header-bar max-w-[90rem] mx-auto px-3 sm:px-8 flex items-center h-20 gap-2 sm:gap-3', { 'header-bar--ar': isAr }]}>
     <a href={homeHref} class="header-brand group" data-header-brand>
       <BrandMark size="sm" interactive />
       <span class="header-brand__copy">
@@ -91,44 +102,43 @@ const contactHref = isAr ? '/ar/#contact' : (isBlog ? '/#contact' : '#contact');
     </a>
 
     {isAr ? (
-      <nav class="hidden xl:flex items-center gap-[1.15rem] 2xl:gap-7 font-medium text-sm text-slate-700 min-w-0 flex-1 justify-start ms-1 2xl:ms-2" aria-label="Primary">
-        <a href={sectionHref('home')} data-active="false" class="nav-link hover:text-navy transition-colors">الرئيسية</a>
-        <div class="nav-dropdown relative">
-          <button type="button" class="nav-link hover:text-navy transition-colors flex items-center gap-1" aria-expanded="false" aria-controls="dropdown-expertise" data-dropdown="dropdown-expertise">
-            الخبرات
+      <nav class={primaryNavClass} aria-label="Primary">
+        <a href={homeHref} aria-current={navCurrent('home')} data-active="false" class="nav-link hover:text-navy transition-colors">الرئيسية</a>
+        <div class="nav-dropdown relative flex items-center gap-0.5">
+          <a href={pageHref('expertise')} aria-current={navCurrent('expertise')} data-active="false" class="nav-link hover:text-navy transition-colors">الخبرات</a>
+          <button type="button" class="nav-link hover:text-navy transition-colors flex items-center p-1" aria-expanded="false" aria-controls="dropdown-expertise" data-dropdown="dropdown-expertise" aria-label="فتح قائمة الخبرات">
             <svg class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
           </button>
           <div id="dropdown-expertise" class="dropdown-panel absolute top-full right-0 mt-2 w-56 bg-white border border-slate-100 rounded-xl shadow-lg opacity-0 -translate-y-1 pointer-events-none transition-all duration-200 ease-out z-50">
-            {arExpertiseItems.map((link) => <a href={sectionHref(link.href)} data-active="false" class="nav-link block py-2.5 px-4 hover:text-navy hover:bg-navy/5 transition-colors">{link.label}</a>)}
+            {expertiseItems.map((link) => <a href={link.href} data-active="false" class="nav-link block py-2.5 px-4 hover:text-navy hover:bg-navy/5 transition-colors">{link.label}</a>)}
           </div>
         </div>
-        <a href={sectionHref('ventures')} data-active="false" class="nav-link hover:text-navy transition-colors">المشاريع</a>
-        <a href={sectionHref('about')} data-active="false" class="nav-link hover:text-navy transition-colors">من أنا</a>
-        <div class="nav-dropdown relative">
-          <button type="button" class="nav-link hover:text-navy transition-colors flex items-center gap-1" aria-expanded="false" aria-controls="dropdown-proof" data-dropdown="dropdown-proof">
-            الإنجازات والرؤى
+        <a href={pageHref('ventures')} aria-current={navCurrent('ventures')} data-active="false" class="nav-link hover:text-navy transition-colors">المشاريع</a>
+        <a href={pageHref('about')} aria-current={navCurrent('about')} data-active="false" class="nav-link hover:text-navy transition-colors">من أنا</a>
+        <div class="nav-dropdown relative flex items-center gap-0.5">
+          <a href={pageHref('proof-insights')} aria-current={navCurrent('proof-insights')} data-active="false" class="nav-link hover:text-navy transition-colors">الإنجازات والرؤى</a>
+          <button type="button" class="nav-link hover:text-navy transition-colors flex items-center p-1" aria-expanded="false" aria-controls="dropdown-proof" data-dropdown="dropdown-proof" aria-label="فتح قائمة الإنجازات والرؤى">
             <svg class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
           </button>
           <div id="dropdown-proof" class="dropdown-panel absolute top-full right-0 mt-2 w-56 bg-white border border-slate-100 rounded-xl shadow-lg opacity-0 -translate-y-1 pointer-events-none transition-all duration-200 ease-out z-50">
-            {arProofItems.map((link) => <a href={sectionHref(link.href)} data-active="false" class="nav-link block py-2.5 px-4 hover:text-navy hover:bg-navy/5 transition-colors">{link.label}</a>)}
+            {proofItems.map((link) => <a href={link.href} data-active="false" class="nav-link block py-2.5 px-4 hover:text-navy hover:bg-navy/5 transition-colors">{link.label}</a>)}
           </div>
         </div>
-        <a href={blogHref || '/ar/blog/'} aria-current={isBlog ? 'page' : undefined} data-active="false" data-nav-blog class="nav-link nav-link--blog hover:text-navy transition-colors">المدونة</a>
+        <a href={blogHref || '/ar/blog/'} aria-current={navCurrent('blog')} data-active="false" data-nav-blog class="nav-link nav-link--blog hover:text-navy transition-colors">المدونة</a>
       </nav>
     ) : (
-      <nav class="hidden xl:flex items-center gap-[1.15rem] 2xl:gap-7 font-medium text-sm text-slate-700 min-w-0 flex-1 justify-start ms-1 2xl:ms-2" aria-label="Primary">
-{enSimpleLinks.map((link) => (
-          <a href={sectionHref(link.href)} data-active="false" class="nav-link hover:text-navy transition-colors">{link.label}</a>
-        ))}
-        <div class="nav-dropdown relative">
+      <nav class={primaryNavClass} aria-label="Primary">
+        <a href={homeHref} aria-current={navCurrent('home')} data-active="false" class="nav-link hover:text-navy transition-colors">{translations.home || 'Home'}</a>
+        <div class="nav-dropdown relative flex items-center gap-0.5">
+          <a href={pageHref('expertise')} aria-current={navCurrent('expertise')} data-active="false" class="nav-link hover:text-navy transition-colors">{translations.expertise || 'Expertise'}</a>
           <button
             type="button"
-            class="nav-link hover:text-navy transition-colors flex items-center gap-1"
+            class="nav-link hover:text-navy transition-colors flex items-center p-1"
             aria-expanded="false"
             aria-controls="dropdown-expertise"
             data-dropdown="dropdown-expertise"
+            aria-label="Open Expertise menu"
           >
-            {translations.expertise || 'Expertise'}
             <svg class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
             </svg>
@@ -137,20 +147,21 @@ const contactHref = isAr ? '/ar/#contact' : (isBlog ? '/#contact' : '#contact');
             id="dropdown-expertise"
             class="dropdown-panel absolute top-full left-0 mt-2 w-56 bg-white border border-slate-100 rounded-xl shadow-lg opacity-0 -translate-y-1 pointer-events-none transition-all duration-200 ease-out z-50"
           >
-            {enExpertiseItems.map((item) => <a href={sectionHref(item.href)} data-active="false" class="nav-link block py-2.5 px-4 hover:text-navy hover:bg-navy/5 transition-colors">{item.label}</a>)}
+            {expertiseItems.map((item) => <a href={item.href} data-active="false" class="nav-link block py-2.5 px-4 hover:text-navy hover:bg-navy/5 transition-colors">{item.label}</a>)}
           </div>
         </div>
-        <a href={sectionHref('ventures')} data-active="false" class="nav-link hover:text-navy transition-colors">Ventures</a>
-        <a href={sectionHref('about')} data-active="false" class="nav-link hover:text-navy transition-colors">About Me</a>
-        <div class="nav-dropdown relative">
+        <a href={pageHref('ventures')} aria-current={navCurrent('ventures')} data-active="false" class="nav-link hover:text-navy transition-colors">Ventures</a>
+        <a href={pageHref('about')} aria-current={navCurrent('about')} data-active="false" class="nav-link hover:text-navy transition-colors">About Me</a>
+        <div class="nav-dropdown relative flex items-center gap-0.5">
+          <a href={pageHref('proof-insights')} aria-current={navCurrent('proof-insights')} data-active="false" class="nav-link hover:text-navy transition-colors">{translations.proofInsights || 'Proof & Insights'}</a>
           <button
             type="button"
-            class="nav-link hover:text-navy transition-colors flex items-center gap-1"
+            class="nav-link hover:text-navy transition-colors flex items-center p-1"
             aria-expanded="false"
             aria-controls="dropdown-proof"
             data-dropdown="dropdown-proof"
+            aria-label="Open Proof & Insights menu"
           >
-            {translations.proofInsights || 'Proof & Insights'}
             <svg class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
             </svg>
@@ -159,12 +170,12 @@ const contactHref = isAr ? '/ar/#contact' : (isBlog ? '/#contact' : '#contact');
             id="dropdown-proof"
             class="dropdown-panel absolute top-full left-0 mt-2 w-56 bg-white border border-slate-100 rounded-xl shadow-lg opacity-0 -translate-y-1 pointer-events-none transition-all duration-200 ease-out z-50"
           >
-            {enProofItems.map((item) => (
-              <a href={sectionHref(item.href)} data-active="false" class="nav-link block py-2.5 px-4 hover:text-navy hover:bg-navy/5 transition-colors">{item.label}</a>
+            {proofItems.map((item) => (
+              <a href={item.href} data-active="false" class="nav-link block py-2.5 px-4 hover:text-navy hover:bg-navy/5 transition-colors">{item.label}</a>
             ))}
           </div>
         </div>
-        <a href={blogHref || '/blog/'} aria-current={isBlog ? 'page' : undefined} data-active="false" data-nav-blog class="nav-link nav-link--blog hover:text-navy transition-colors">Blog</a>
+        <a href={blogHref || '/blog/'} aria-current={navCurrent('blog')} data-active="false" data-nav-blog class="nav-link nav-link--blog hover:text-navy transition-colors">Blog</a>
       </nav>
     )}
 
@@ -285,8 +296,48 @@ const contactHref = isAr ? '/ar/#contact' : (isBlog ? '/#contact' : '#contact');
         letter-spacing: 0.16em;
       }
 
-      :global([dir='rtl']) nav[aria-label='Primary'] {
-        justify-content: space-between;
+      .header-bar--ar {
+        display: grid;
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
+        align-items: center;
+        column-gap: 0.75rem;
+      }
+
+      .header-bar--ar .header-brand {
+        grid-column: 1;
+        justify-self: start;
+        flex: none;
+        max-width: min(16rem, 28vw);
+      }
+
+      .header-bar--ar .header-primary-nav {
+        grid-column: 2;
+        justify-self: center;
+        justify-content: center;
+        flex-wrap: nowrap;
+        max-width: 100%;
+      }
+
+      .header-bar--ar .header-actions {
+        grid-column: 3;
+        justify-self: end;
+        margin-inline-start: 0;
+      }
+
+      .header-bar--ar .nav-dropdown {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.1rem;
+      }
+    }
+
+    @media (min-width: 1536px) {
+      .header-bar--ar {
+        column-gap: 1rem;
+      }
+
+      .header-bar--ar .header-brand {
+        max-width: 18rem;
       }
     }
 
@@ -308,22 +359,28 @@ const contactHref = isAr ? '/ar/#contact' : (isBlog ? '/#contact' : '#contact');
     <nav class="px-5 py-4 space-y-1" aria-label="Mobile">
       {isAr ? (
         <>
-          <a href={sectionHref('home')} class="block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors">الرئيسية</a>
+          <a href={homeHref} aria-current={navCurrent('home')} class={mobileNavClass('home')}>الرئيسية</a>
           <div class="mobile-accordion">
             <button type="button" class="w-full flex items-center justify-between py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors text-left" aria-expanded="false" aria-controls="accordion-expertise" data-accordion="accordion-expertise"><span>الخبرات</span><svg class="w-4 h-4 transition-transform duration-300 accordion-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg></button>
-            <div id="accordion-expertise" class="accordion-panel max-h-0 overflow-hidden transition-all duration-300">{arExpertiseItems.map((link) => <a href={sectionHref(link.href)} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">{link.label}</a>)}</div>
+            <div id="accordion-expertise" class="accordion-panel max-h-0 overflow-hidden transition-all duration-300">
+              <a href={pageHref('expertise')} class="block py-2.5 pl-6 pr-3 text-sm font-semibold text-navy hover:bg-navy/5 transition-colors">كل الخبرات</a>
+              {expertiseItems.map((link) => <a href={link.href} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">{link.label}</a>)}
+            </div>
           </div>
-          <a href={sectionHref('ventures')} class="block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors">المشاريع</a>
-          <a href={sectionHref('about')} class="block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors">من أنا</a>
+          <a href={pageHref('ventures')} aria-current={navCurrent('ventures')} class={mobileNavClass('ventures')}>المشاريع</a>
+          <a href={pageHref('about')} aria-current={navCurrent('about')} class={mobileNavClass('about')}>من أنا</a>
           <div class="mobile-accordion">
             <button type="button" class="w-full flex items-center justify-between py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors text-left" aria-expanded="false" aria-controls="accordion-proof" data-accordion="accordion-proof"><span>الإنجازات والرؤى</span><svg class="w-4 h-4 transition-transform duration-300 accordion-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg></button>
-            <div id="accordion-proof" class="accordion-panel max-h-0 overflow-hidden transition-all duration-300">{arProofItems.map((link) => <a href={sectionHref(link.href)} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">{link.label}</a>)}</div>
+            <div id="accordion-proof" class="accordion-panel max-h-0 overflow-hidden transition-all duration-300">
+              <a href={pageHref('proof-insights')} class="block py-2.5 pl-6 pr-3 text-sm font-semibold text-navy hover:bg-navy/5 transition-colors">كل الإنجازات والرؤى</a>
+              {proofItems.map((link) => <a href={link.href} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">{link.label}</a>)}
+            </div>
           </div>
-          <a href={blogHref || '/ar/blog/'} aria-current={isBlog ? 'page' : undefined} class="block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors">{isAr ? 'المدونة' : 'Blog'}</a>
+          <a href={blogHref || '/ar/blog/'} aria-current={navCurrent('blog')} class={mobileNavClass('blog')}>المدونة</a>
         </>
       ) : (
         <>
-          <a href={sectionHref('home')} class="block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors">Home</a>
+          <a href={homeHref} aria-current={navCurrent('home')} class={mobileNavClass('home')}>Home</a>
           <div class="mobile-accordion">
             <button
               type="button"
@@ -338,13 +395,14 @@ const contactHref = isAr ? '/ar/#contact' : (isBlog ? '/#contact' : '#contact');
               </svg>
             </button>
             <div id="accordion-expertise" class="accordion-panel max-h-0 overflow-hidden transition-all duration-300">
-              <a href={sectionHref('executive-roles')} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">Current Executive & Advisory Roles</a>
-              <a href={sectionHref('services')} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">Services</a>
-              <a href={sectionHref('training')} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">Training & Executive Education</a>
+              <a href={pageHref('expertise')} class="block py-2.5 pl-6 pr-3 text-sm font-semibold text-navy hover:bg-navy/5 transition-colors">All expertise</a>
+              {expertiseItems.map((item) => (
+                <a href={item.href} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">{item.label}</a>
+              ))}
             </div>
           </div>
-          <a href={sectionHref('ventures')} class="block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors">Ventures</a>
-          <a href={sectionHref('about')} class="block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors">About Me</a>
+          <a href={pageHref('ventures')} aria-current={navCurrent('ventures')} class={mobileNavClass('ventures')}>Ventures</a>
+          <a href={pageHref('about')} aria-current={navCurrent('about')} class={mobileNavClass('about')}>About Me</a>
           <div class="mobile-accordion">
             <button
               type="button"
@@ -359,11 +417,12 @@ const contactHref = isAr ? '/ar/#contact' : (isBlog ? '/#contact' : '#contact');
               </svg>
             </button>
              <div id="accordion-proof" class="accordion-panel max-h-0 overflow-hidden transition-all duration-300">
-               {enProofItems.map((item) => <a href={sectionHref(item.href)} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">{item.label}</a>)}
+               <a href={pageHref('proof-insights')} class="block py-2.5 pl-6 pr-3 text-sm font-semibold text-navy hover:bg-navy/5 transition-colors">All proof & insights</a>
+               {proofItems.map((item) => <a href={item.href} class="block py-2.5 pl-6 pr-3 text-sm text-slate-600 hover:text-navy hover:bg-navy/5 transition-colors">{item.label}</a>)}
              </div>
 
           </div>
-          <a href={blogHref || '/blog/'} aria-current={isBlog ? 'page' : undefined} class="block py-3 px-3 rounded-lg hover:text-navy hover:bg-navy/5 transition-colors">Blog</a>
+          <a href={blogHref || '/blog/'} aria-current={navCurrent('blog')} class={mobileNavClass('blog')}>Blog</a>
         </>
       )}
       <div class="pt-3 mt-2 border-t border-slate-100 sm:hidden">

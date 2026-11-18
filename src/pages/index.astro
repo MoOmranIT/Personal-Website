@@ -1,66 +1,27 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import ScrollProgress from '../components/ScrollProgress.astro';
+export const prerender = true;
+
+import SitePage from '../layouts/SitePage.astro';
 import Hero from '../components/Hero.astro';
-import CurrentExecutiveRoles from '../components/CurrentExecutiveRoles.astro';
-import Ventures from '../components/Ventures.astro';
-import Stanford from '../components/Stanford.astro';
-import Services from '../components/Services.astro';
-import TrainingExecutiveEducation from '../components/TrainingExecutiveEducation.astro';
-import ProfessionalPortfolio from '../components/ProfessionalPortfolio.astro';
-import Audience from '../components/Audience.astro';
-import About from '../components/About.astro';
-import Books from '../components/Books.astro';
-import SuccessStories from '../components/SuccessStories.astro';
-import VideoTestimonials from '../components/VideoTestimonials.astro';
+import HomeLanding from '../components/HomeLanding.astro';
 import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
-import BackToTop from '../components/BackToTop.astro';
+import HomeFeaturedArticles from '../components/HomeFeaturedArticles.astro';
 import { siteConfig } from '../scripts/siteConfig';
 import { en } from '../i18n/en';
 ---
 
-<BaseLayout
+<SitePage
+  lang="en"
+  currentPage="home"
   title={siteConfig.seo.en.title}
   description={siteConfig.seo.en.description}
   ogDescription={siteConfig.seo.en.ogDescription}
   twitterDescription={siteConfig.seo.en.twitterDescription}
-  lang="en"
-  dir="ltr"
   canonical={siteConfig.url}
-  translations={{
-    en: { href: siteConfig.url },
-    ar: { href: siteConfig.url + 'ar/' }
-  }}
+  translations={en}
 >
-  <ScrollProgress />
-  <Header translations={en.nav} currentLang="en" />
-  <main id="main" class="relative">
-    <Hero translations={en} lang="en" />
-    <CurrentExecutiveRoles translations={en} lang="en" />
-    <Ventures />
-    <Stanford translations={en} />
-    <Services translations={en} lang="en" />
-    <TrainingExecutiveEducation translations={en} lang="en" />
-    <Audience translations={en} lang="en" />
-    <About translations={en} lang="en" />
-    <ProfessionalPortfolio />
-    <Books translations={en} lang="en" />
-
-    <SuccessStories translations={en} lang="en" />
-    <VideoTestimonials />
-    <Contact translations={en} lang="en" />
-  </main>
-  <Footer translations={en} lang="en" />
-  <a
-    href={siteConfig.contact.whatsapp}
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Chat on WhatsApp"
-    class="float-wa fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full bg-[#25D366] flex items-center justify-center text-3xl shadow-2xl hover:scale-110 transition-transform"
-  >
-    💬
-  </a>
-  <BackToTop lang="en" />
-</BaseLayout>
+  <Hero translations={en} lang="en" />
+  <HomeLanding lang="en" />
+  <HomeFeaturedArticles lang="en" />
+  <Contact translations={en} lang="en" />
+</SitePage>

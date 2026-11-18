@@ -1,0 +1,109 @@
+---
+interface Props {
+  lang: 'en' | 'ar';
+}
+
+const { lang } = Astro.props;
+const isAr = lang === 'ar';
+
+const copy = isAr
+  ? {
+      code: '404',
+      heading: 'الصفحة غير موجودة',
+      description: 'الصفحة التي تبحث عنها غير متاحة، أو ربما تم نقلها إلى عنوان آخر.',
+      homeHref: '/ar/',
+      homeLabel: 'العودة للرئيسية',
+      blogHref: '/ar/blog/',
+      blogLabel: 'تصفح المقالات',
+    }
+  : {
+      code: '404',
+      heading: 'Page Not Found',
+      description: "The page you're looking for may have moved or is no longer available.",
+      homeHref: '/',
+      homeLabel: 'Back to Home',
+      blogHref: '/blog/',
+      blogLabel: 'Explore Articles',
+    };
+---
+
+<section class="not-found-page" aria-labelledby="not-found-heading">
+  <div class="not-found-page__panel">
+    <p class="not-found-page__code" aria-hidden="true">{copy.code}</p>
+    <h1 id="not-found-heading" class="not-found-page__heading">{copy.heading}</h1>
+    <p class="not-found-page__description">{copy.description}</p>
+    <div class="not-found-page__actions">
+      <a href={copy.homeHref} class="btn-navy btn-sheen not-found-page__cta not-found-page__cta--primary">
+        {copy.homeLabel}
+      </a>
+      <a href={copy.blogHref} class="btn-outline not-found-page__cta not-found-page__cta--secondary">
+        {copy.blogLabel}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .not-found-page {
+    display: flex;
+    min-height: min(72vh, 40rem);
+    align-items: center;
+    justify-content: center;
+    padding: 7rem 1.25rem 4rem;
+    background: linear-gradient(180deg, #fafbfd 0%, #fff 42%, #f4f7fa 100%);
+  }
+
+  .not-found-page__panel {
+    width: min(100%, 36rem);
+    text-align: center;
+  }
+
+  .not-found-page__code {
+    margin: 0;
+    color: #c59c07;
+    font-size: clamp(4.5rem, 12vw, 6.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .not-found-page__heading {
+    margin: 1rem 0 0;
+    color: #0b1c39;
+    font-size: clamp(1.75rem, 4vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .not-found-page__description {
+    margin: 1rem auto 0;
+    max-width: 32rem;
+    color: #516579;
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  .not-found-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  .not-found-page__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  [dir='rtl'] .not-found-page__panel {
+    text-align: center;
+  }
+</style>

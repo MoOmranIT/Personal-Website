@@ -38,7 +38,7 @@ test.describe('Header navigation', () => {
     const trigger = page.locator('button[data-dropdown="dropdown-proof"]');
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await page.locator('#dropdown-proof a[href="#stanford"]').click();
+    await page.locator('#dropdown-proof a[href="/proof-insights/#stanford"]').click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
@@ -61,19 +61,17 @@ test.describe('Header navigation', () => {
     await page.locator('#menu-toggle').click();
     const accordion = page.locator('button[data-accordion="accordion-expertise"]');
     await accordion.click();
-    await expect(page.locator('#accordion-expertise a[href="#training"]')).toBeAttached();
+    await expect(page.locator('#accordion-expertise a[href="/expertise/#training"]')).toBeAttached();
   });
 
-  test('Blog header section links are absolute homepage URLs in EN and AR', async ({ page }) => {
-    for (const { path, expectedPrefix } of [
-      { path: '/blog/', expectedPrefix: '/' },
-      { path: '/ar/blog/', expectedPrefix: '/ar/' }
+  test('Blog header section links use multipage URLs in EN and AR', async ({ page }) => {
+    for (const { path, servicesHref, contactHref } of [
+      { path: '/blog/', servicesHref: '/expertise/#services', contactHref: '/#contact' },
+      { path: '/ar/blog/', servicesHref: '/ar/expertise/#services', contactHref: '/ar/#contact' },
     ]) {
       await page.goto(path);
-      const sectionLinks = page.locator('#site-header a[href*="#"]');
-      const hrefs = await sectionLinks.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-      expect(hrefs.filter((href) => href?.includes('#')).every((href) => href?.startsWith(expectedPrefix))).toBe(true);
-      expect(hrefs.some((href) => href === '/blog/#services' || href === '/ar/blog/#services')).toBe(false);
+      await expect(page.locator(`#site-header a[href="${servicesHref}"]`).first()).toBeAttached();
+      await expect(page.locator(`#site-header a[href="${contactHref}"]`).first()).toBeAttached();
     }
   });
 
@@ -88,15 +86,15 @@ test.describe('Header navigation', () => {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await clickHeaderLink('/blog/', '/', '/');
-    await clickHeaderLink('/blog/', '/#services', '/#services');
-    await clickHeaderLink('/blog/', '/#about', '/#about');
-    await clickHeaderLink('/blog/', '/#success', '/#success');
+    await clickHeaderLink('/blog/', '/expertise/#services', '/expertise/#services');
+    await clickHeaderLink('/blog/', '/about/', '/about/');
+    await clickHeaderLink('/blog/', '/proof-insights/#success', '/proof-insights/#success');
     await clickHeaderLink('/blog/', '/#contact', '/#contact');
-    await clickHeaderLink('/blog/growth-starts-with-strategic-questions-en/', '/#ventures', '/#ventures');
+    await clickHeaderLink('/blog/business-growth-strategy/', '/ventures/', '/ventures/');
     await clickHeaderLink('/ar/blog/', '/ar/', '/ar/');
-    await clickHeaderLink('/ar/blog/', '/ar/#services', '/ar/#services');
-    await clickHeaderLink('/ar/blog/', '/ar/#about', '/ar/#about');
-    await clickHeaderLink('/ar/blog/', '/ar/#success', '/ar/#success');
+    await clickHeaderLink('/ar/blog/', '/ar/expertise/#services', '/ar/expertise/#services');
+    await clickHeaderLink('/ar/blog/', '/ar/about/', '/ar/about/');
+    await clickHeaderLink('/ar/blog/', '/ar/proof-insights/#success', '/ar/proof-insights/#success');
     await clickHeaderLink('/ar/blog/', '/ar/#contact', '/ar/#contact');
   });
 
@@ -114,7 +112,7 @@ test.describe('Header navigation', () => {
 
   test('all top-level nav links exist', async ({ page }) => {
     await page.goto('/');
-    const links = ['#home', '#ventures', '#about'];
+    const links = ['/', '/ventures/', '/about/'];
     for (const href of links) {
       await expect(page.locator(`nav a[href="${href}"]`).first()).toBeAttached();
     }
@@ -123,14 +121,14 @@ test.describe('Header navigation', () => {
   test('no duplicate Ventures or About Me in desktop nav', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
-    const venturesCount = await page.locator('#site-header nav[aria-label="Primary"] a[href="#ventures"]').count();
-    const aboutCount = await page.locator('#site-header nav[aria-label="Primary"] a[href="#about"]').count();
+    const venturesCount = await page.locator('#site-header nav[aria-label="Primary"] a[href="/ventures/"]').count();
+    const aboutCount = await page.locator('#site-header nav[aria-label="Primary"] a[href="/about/"]').count();
     expect(venturesCount).toBe(1);
     expect(aboutCount).toBe(1);
   });
 
   test('training section anchor exists', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/expertise/');
     await expect(page.locator('#training')).toBeAttached();
   });
 
@@ -138,15 +136,15 @@ test.describe('Header navigation', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
     await page.locator('button[data-dropdown="dropdown-expertise"]').click();
-    await expect(page.locator('#dropdown-expertise a[href="#executive-roles"]')).toBeAttached();
-    await expect(page.locator('#dropdown-expertise a[href="#services"]')).toBeAttached();
-    await expect(page.locator('#dropdown-expertise a[href="#training"]')).toBeAttached();
+    await expect(page.locator('#dropdown-expertise a[href="/expertise/#executive-roles"]')).toBeAttached();
+    await expect(page.locator('#dropdown-expertise a[href="/expertise/#services"]')).toBeAttached();
+    await expect(page.locator('#dropdown-expertise a[href="/expertise/#training"]')).toBeAttached();
     await page.locator('button[data-dropdown="dropdown-proof"]').click();
-    await expect(page.locator('#dropdown-proof a[href="#stanford"]')).toBeAttached();
-    await expect(page.locator('#dropdown-proof a[href="#books"]')).toBeAttached();
-    await expect(page.locator('#dropdown-proof a[href="#success"]')).toBeAttached();
-    await expect(page.locator('#dropdown-proof a[href="#video-testimonials"]')).toBeAttached();
-    await expect(page.locator('#dropdown-proof a[href="#professional-portfolio"]')).toBeAttached();
+    await expect(page.locator('#dropdown-proof a[href="/proof-insights/#stanford"]')).toBeAttached();
+    await expect(page.locator('#dropdown-proof a[href="/proof-insights/#books"]')).toBeAttached();
+    await expect(page.locator('#dropdown-proof a[href="/proof-insights/#success"]')).toBeAttached();
+    await expect(page.locator('#dropdown-proof a[href="/proof-insights/#video-testimonials"]')).toBeAttached();
+    await expect(page.locator('#dropdown-proof a[href="/proof-insights/#professional-portfolio"]')).toBeAttached();
   });
 
   test('Escape inside a dropdown link closes it and restores focus to the trigger', async ({ page }) => {
@@ -155,7 +153,7 @@ test.describe('Header navigation', () => {
     const trigger = page.locator('button[data-dropdown="dropdown-proof"]');
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    const link = page.locator('#dropdown-proof a[href="#stanford"]');
+    const link = page.locator('#dropdown-proof a[href="/proof-insights/#stanford"]');
     await link.focus();
     await expect(link).toBeFocused();
     await page.keyboard.press('Escape');
@@ -207,11 +205,11 @@ test.describe('Header navigation', () => {
       expect(menuHeight).toBeGreaterThan(0);
       expect(menuHeight).toBeLessThanOrEqual(h);
 
-      await expect(page.locator('#accordion-expertise a[href="#training"]')).toBeAttached();
+      await expect(page.locator('#accordion-expertise a[href="/expertise/#training"]')).toBeAttached();
       await page.locator('button[data-accordion="accordion-proof"]').click();
-      await page.locator('#accordion-proof a[href="#success"]').scrollIntoViewIfNeeded();
-      await expect(page.locator('#accordion-proof a[href="#success"]')).toBeVisible();
-      await expect(page.locator('#mobile-menu .sm\\:hidden a[href="#contact"]')).toBeVisible();
+      await page.locator('#accordion-proof a[href="/proof-insights/#success"]').scrollIntoViewIfNeeded();
+      await expect(page.locator('#accordion-proof a[href="/proof-insights/#success"]')).toBeVisible();
+      await expect(page.locator('#mobile-menu .sm\\:hidden a[href="/#contact"]')).toBeVisible();
     }
   });
 
@@ -257,11 +255,13 @@ test.describe('Header navigation', () => {
     const routes = [
       { path: '/', href: '/ar/', label: 'Switch language to Arabic' },
       { path: '/ar/', href: '/', label: 'Switch language to English' },
+      { path: '/expertise/', href: '/ar/expertise/', label: 'Switch language to Arabic' },
+      { path: '/ar/expertise/', href: '/expertise/', label: 'Switch language to English' },
       { path: '/blog/', href: '/ar/blog/', label: 'Switch language to Arabic' },
       { path: '/ar/blog/', href: '/blog/', label: 'Switch language to English' },
       { path: '/blog/how-to-build-business-growth-strategy/', href: '/ar/blog/', label: 'Switch language to Arabic' },
-      { path: '/blog/ai-brains-scalable-ecosystem-award/', href: '/ar/blog/ai-brains-award/', label: 'Switch language to Arabic' },
-      { path: '/ar/blog/ai-brains-award/', href: '/blog/ai-brains-scalable-ecosystem-award/', label: 'Switch language to English' },
+      { path: '/blog/business-growth-strategy/', href: '/ar/blog/', label: 'Switch language to Arabic' },
+      { path: '/ar/blog/ai-brains-award/', href: '/blog/', label: 'Switch language to English' },
     ];
 
     for (const route of routes) {

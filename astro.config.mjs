@@ -14,8 +14,11 @@ export default defineConfig({
       }
     },
     filter: (url) => {
-      // Keep Blog URLs out of the sitemap until the production SEO set is expanded.
-      return !url.includes('/blog/');
+      // Blog articles stay in blog-sitemap.xml; landings remain in the main sitemap.
+      const pathname = new URL(url).pathname;
+      if (pathname === '/blog/' || pathname === '/ar/blog/') return true;
+      if (pathname.startsWith('/blog/') || pathname.startsWith('/ar/blog/')) return false;
+      return true;
     }
   })],
   redirects: {
@@ -26,6 +29,10 @@ export default defineConfig({
     '/blog/how-to-build-business-growth-strategy-step-by-step/': {
       status: 301,
       destination: '/blog/how-to-build-business-growth-strategy/'
+    },
+    '/downloads/dr-khaled-al-mohammad-executive-training-profile.pdf': {
+      status: 301,
+      destination: '/downloads/dr-khaled-al-mohammad-training-profile-en.pdf'
     }
   },
   adapter: node({ mode: 'standalone' })

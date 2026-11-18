@@ -6,12 +6,29 @@ interface Props {
     read: string;
     indicator: string;
   };
+  autoplayIntervalMs?: number;
+  showControls?: boolean;
+  layoutVariant?: 'blog' | 'home';
 }
 
-const { articles, lang, labels } = Astro.props;
+const {
+  articles,
+  lang,
+  labels,
+  autoplayIntervalMs = 3000,
+  showControls = false,
+  layoutVariant = 'blog',
+} = Astro.props;
 ---
 
-<section class="blog-featured" data-featured-slider data-lang={lang} aria-label={lang === 'ar' ? 'المقالات المميزة' : 'Featured articles'}>
+<section
+  class:list={['blog-featured', { 'blog-featured--home': layoutVariant === 'home' }]}
+  data-featured-slider
+  data-lang={lang}
+  data-autoplay-interval={autoplayIntervalMs}
+  data-pause-on-hover={layoutVariant === 'home' ? 'true' : 'false'}
+  aria-label={lang === 'ar' ? 'المقالات المميزة' : 'Featured articles'}
+>
   <div class="blog-featured-slides">
     {articles.map((article, index) => (
       <article id={`featured-slide-${lang}-${index}`} class:list={['blog-featured-slide', { 'is-active': index === 0 }]} data-featured-slide={index} aria-hidden={index === 0 ? 'false' : 'true'}>
@@ -21,12 +38,49 @@ const { articles, lang, labels } = Astro.props;
           <p>{article.data.excerpt}</p>
           <a class="blog-visual-cta" href={`${lang === 'ar' ? '/ar/blog' : '/blog'}/${article.data.slug}/`}>{labels.read} <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span></a>
         </div>
-        <div class="blog-featured-media">
-          <img src={article.data.image} alt={article.data.imageAlt} width="1200" height="750" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+        <div class:list={['blog-featured-media', { 'blog-featured-media--editorial': !article.data.image }]}>
+          {article.data.image ? (
+            <img
+              src={article.data.image}
+              alt={article.data.imageAlt}
+              width={article.data.imageWidth ?? 1200}
+              height={article.data.imageHeight ?? 750}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              style={article.data.imageObjectPosition ? `object-position: ${article.data.imageObjectPosition}` : undefined}
+              srcset={article.data.imageVariants?.map((variant: any) => `${variant.src} ${variant.width}w`).join(', ') || undefined}
+              sizes={article.data.imageVariants ? '(max-width: 1023px) 100vw, 520px' : undefined}
+            />
+          ) : (
+            <div class="blog-featured-editorial-fallback" aria-hidden="true">
+              <span class="blog-featured-editorial-eyebrow">{lang === 'ar' ? 'مقال مميز' : 'Featured insight'}</span>
+              <span class="blog-featured-editorial-title">{article.data.title}</span>
+            </div>
+          )}
         </div>
       </article>
     ))}
   </div>
+  {showControls && articles.length > 1 && (
+    <div class="blog-featured-controls" aria-hidden="false">
+      <button
+        type="button"
+        class="blog-featured-control blog-featured-control--prev"
+        data-featured-prev
+        aria-label={lang === 'ar' ? 'المقال السابق' : 'Previous article'}
+      >
+        <span aria-hidden="true">{lang === 'ar' ? '›' : '‹'}</span>
+      </button>
+      <button
+        type="button"
+        class="blog-featured-control blog-featured-control--next"
+        data-featured-next
+        aria-label={lang === 'ar' ? 'المقال التالي' : 'Next article'}
+      >
+        <span aria-hidden="true">{lang === 'ar' ? '‹' : '›'}</span>
+      </button>
+    </div>
+  )}
   <div class="blog-featured-indicators" role="tablist" aria-label={lang === 'ar' ? 'المقالات المميزة' : 'Featured article slides'}>
     {articles.map((article, index) => (
       <button type="button" role="tab" aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`featured-slide-${lang}-${index}`} aria-label={`${labels.indicator} ${index + 1}`} data-featured-indicator={index} class:is-active={index === 0}></button>
@@ -37,9 +91,19 @@ const { articles, lang, labels } = Astro.props;
 <script>
   const sliders = document.querySelectorAll<HTMLElement>('[data-featured-slider]');
   sliders.forEach((slider) => {
+    if (slider.dataset.featuredSliderInit === 'true') return;
+    slider.dataset.featuredSliderInit = 'true';
+
     const slides = [...slider.querySelectorAll<HTMLElement>('[data-featured-slide]')];
     const indicators = [...slider.querySelectorAll<HTMLButtonElement>('[data-featured-indicator]')];
-    if (slides.length < 2) return;
+    const prev = slider.querySelector<HTMLButtonElement>('[data-featured-prev]');
+    const next = slider.querySelector<HTMLButtonElement>('[data-featured-next]');
+    const intervalMs = Number(slider.dataset.autoplayInterval || 3000);
+    if (slides.length < 2) {
+      slider.dataset.featuredSliderReady = 'true';
+      return;
+    }
+
     let active = 0;
     let timer: ReturnType<typeof setInterval> | undefined;
     let paused = false;
@@ -66,11 +130,17 @@ const { articles, lang, labels } = Astro.props;
     const start = () => {
       stop();
       if (!reduced && !paused && document.visibilityState === 'visible') {
-        timer = setInterval(() => show(active + 1), 3000);
+        timer = setInterval(() => show(active + 1), intervalMs);
       }
     };
 
     indicators.forEach((indicator, index) => indicator.addEventListener('click', () => { show(index); start(); }));
+    prev?.addEventListener('click', () => { show(active - 1); start(); });
+    next?.addEventListener('click', () => { show(active + 1); start(); });
+    if (slider.dataset.pauseOnHover === 'true') {
+      slider.addEventListener('mouseenter', () => { paused = true; stop(); });
+      slider.addEventListener('mouseleave', () => { paused = false; start(); });
+    }
     slider.addEventListener('focusin', () => { paused = true; stop(); });
     slider.addEventListener('focusout', (event) => {
       if (!slider.contains(event.relatedTarget as Node | null)) { paused = false; start(); }
@@ -86,16 +156,25 @@ const { articles, lang, labels } = Astro.props;
   .blog-featured-slides { display: grid; height: clamp(34rem, 37vw, 38rem); min-height: 0; }
   .blog-featured-slide { grid-area: 1 / 1; display: grid; min-width: 0; min-height: 0; height: 100%; grid-template-columns: .85fr 1.15fr; gap: clamp(1.25rem, 3vw, 3.5rem); overflow: hidden; border-radius: 2rem; background: radial-gradient(ellipse at 88% 112%, rgba(70, 117, 226, .92) 0%, rgba(86, 132, 231, .68) 24%, rgba(86, 132, 231, 0) 61%), linear-gradient(135deg, #f6fbfd 0%, #e9f4f8 48%, #cfe0ee 100%); opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(14px); transition: opacity .52s ease, visibility .52s ease, transform .52s ease; }
   .blog-featured-slide.is-active { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); z-index: 1; }
-  .blog-featured-copy { display: flex; min-width: 0; flex-direction: column; justify-content: center; padding: clamp(1.5rem, 3vw, 3rem) clamp(2.25rem, 5vw, 5rem); color: #0b1c39; }
+  .blog-featured-copy { display: flex; min-width: 0; min-height: 0; flex-direction: column; justify-content: center; overflow: hidden; padding: clamp(1.5rem, 3vw, 3rem) clamp(2.25rem, 5vw, 5rem); color: #0b1c39; }
   .blog-category { color: #b28700; font-size: .7rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
-  .blog-featured-copy h2 { max-width: 39rem; margin-top: .8rem; color: #0b1c39; font-size: clamp(2.6rem, 3.5vw, 3.8rem); font-weight: 700; line-height: 1.08; }
-  .blog-featured-copy p { max-width: 34rem; margin-top: 1rem; color: #40546a; font-size: clamp(1.05rem, 1.2vw, 1.15rem); line-height: 1.55; }
+  .blog-featured-copy h2 { max-width: 39rem; margin-top: .8rem; color: #0b1c39; font-size: clamp(2.6rem, 3.5vw, 3.8rem); font-weight: 700; line-height: 1.08; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .blog-featured-copy p { max-width: 34rem; margin-top: 1rem; color: #40546a; font-size: clamp(1.05rem, 1.2vw, 1.15rem); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .blog-visual-cta { display: inline-flex; align-items: center; gap: .75rem; align-self: flex-start; min-height: 3.25rem; margin-top: 1.5rem; padding: .75rem 1.75rem; border-radius: 999px; background: #0b1c39; color: #fff; font-size: .9rem; font-weight: 700; box-shadow: 0 10px 24px -18px rgba(11, 28, 57, .8); transition: transform .2s ease, background-color .2s ease; }
   .blog-visual-cta:hover { transform: translateY(-2px); background: #132b51; }
   .blog-visual-cta:focus-visible { outline: 3px solid #b28700; outline-offset: 4px; }
   .blog-visual-cta span { display: inline-grid; width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .16); }
   .blog-featured-media { min-width: 0; min-height: 0; align-self: stretch; overflow: hidden; margin-block: 2.5rem 5.75rem; margin-inline-end: 2.75rem; border-radius: 2rem; background: #d8e3eb; }
   .blog-featured-media img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: center top; }
+  .blog-featured-media--editorial { background: linear-gradient(145deg, #0b1c39 0%, #18345f 55%, #254b7a 100%); border: 1px solid rgba(197, 156, 7, 0.22); }
+  .blog-featured-editorial-fallback { display: flex; height: 100%; flex-direction: column; justify-content: flex-end; gap: .85rem; padding: clamp(1.25rem, 2vw, 2rem); color: #fff; }
+  .blog-featured-editorial-eyebrow { color: #c59c07; font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+  .blog-featured-editorial-title { color: #f8fafc; font-size: clamp(1.35rem, 2.5vw, 1.9rem); font-weight: 700; line-height: 1.25; }
+  .blog-featured-controls { position: absolute; inset-block: 50%; inset-inline: 0.75rem; z-index: 3; display: flex; justify-content: space-between; align-items: center; pointer-events: none; transform: translateY(-50%); }
+  .blog-featured-control { pointer-events: auto; display: inline-grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgba(11, 28, 57, 0.12); border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #0b1c39; font-size: 1.35rem; line-height: 1; box-shadow: 0 8px 24px -16px rgba(11, 28, 57, 0.55); cursor: pointer; transition: transform .2s ease, background-color .2s ease; }
+  .blog-featured-control:hover { transform: translateY(-1px); background: #fff; }
+  .blog-featured-control:focus-visible { outline: 2px solid #c59c07; outline-offset: 3px; }
+  .blog-featured--home { margin-top: 0; }
   .blog-featured-indicators { position: absolute; bottom: 1.25rem; left: 50%; z-index: 2; display: flex; justify-content: center; gap: .6rem; transform: translateX(-50%); }
   .blog-featured-indicators button { width: 1.25rem; height: .375rem; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .55); cursor: pointer; transition: background-color .2s ease, width .2s ease; }
   .blog-featured-indicators button.is-active { width: 3.1rem; background: rgba(255, 255, 255, .98); }

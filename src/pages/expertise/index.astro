@@ -1,0 +1,28 @@
+---
+export const prerender = true;
+
+import SitePage from '../../layouts/SitePage.astro';
+import PageHero from '../../components/PageHero.astro';
+import CurrentExecutiveRoles from '../../components/CurrentExecutiveRoles.astro';
+import Services from '../../components/Services.astro';
+import TrainingExecutiveEducation from '../../components/TrainingExecutiveEducation.astro';
+import { siteConfig } from '../../scripts/siteConfig';
+import { resolvePageSeo } from '../../scripts/pageSeo';
+import { en } from '../../i18n/en';
+
+const seo = resolvePageSeo('en', 'expertise');
+---
+
+<SitePage
+  lang="en"
+  currentPage="expertise"
+  title={seo.title}
+  description={seo.description}
+  canonical={`${siteConfig.url}expertise/`}
+  translations={en}
+>
+  <PageHero title={seo.h1} subtitle="Executive leadership, strategic advisory, services, and executive education." />
+  <CurrentExecutiveRoles translations={en} lang="en" />
+  <Services translations={en} lang="en" />
+  <TrainingExecutiveEducation translations={en} lang="en" />
+</SitePage>

@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+
+import SitePage from '../../layouts/SitePage.astro';
+import PageHero from '../../components/PageHero.astro';
+import About from '../../components/About.astro';
+import Audience from '../../components/Audience.astro';
+import { siteConfig } from '../../scripts/siteConfig';
+import { resolvePageSeo } from '../../scripts/pageSeo';
+import { en } from '../../i18n/en';
+
+const seo = resolvePageSeo('en', 'about');
+---
+
+<SitePage
+  lang="en"
+  currentPage="about"
+  title={seo.title}
+  description={seo.description}
+  canonical={`${siteConfig.url}about/`}
+  translations={en}
+>
+  <PageHero title={seo.h1} />
+  <About translations={en} lang="en" />
+  <Audience translations={en} lang="en" />
+</SitePage>

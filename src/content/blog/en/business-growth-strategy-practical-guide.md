@@ -35,11 +35,11 @@ A business growth strategy is a structured approach to deciding where a company 
 
 It connects business objectives with market demand, competitive positioning, and the capabilities needed to turn opportunity into measurable value.
 
-Join us on [Dr. Khaled Al Mohammad’s website](https://dr-khaledalmohamad.com/#home) to explore what a business growth strategy is, discover its main types, and learn how to develop an effective strategy for sustainable business growth.
+Join us on [Dr. Khaled Al Mohammad’s website](https://dr-khaledalmohamad.com/) to explore what a business growth strategy is, discover its main types, and learn how to develop an effective strategy for sustainable business growth.
 
 > Understanding where your business stands today is the first step toward sustainable growth.
 >
-> Explore my [business development and strategic advisory services](https://dr-khaledalmohamad.com/#services) to identify growth opportunities and turn your business goals into a clear strategic direction.
+> Explore my [business development and strategic advisory services](https://dr-khaledalmohamad.com/expertise/#services) to identify growth opportunities and turn your business goals into a clear strategic direction.
 
 ## What Is a Business Growth Strategy?
 
@@ -82,7 +82,7 @@ Together, these components identify where the business wants to grow, how it wil
 
 > 💡 Ready to empower your leadership?
 >
-> Build the core competencies required for long-term success by leveraging professional [executive coaching](https://dr-khaledalmohamad.com/#training) and business development solutions designed for sustainable growth.
+> Build the core competencies required for long-term success by leveraging professional [executive coaching](https://dr-khaledalmohamad.com/expertise/#training) and business development solutions designed for sustainable growth.
 
 ## Why Is a Business Growth Framework Important?
 
@@ -97,7 +97,7 @@ It gives leaders a framework for deciding which opportunities to pursue, which r
 3. Improving profitability and competitive advantage
 4. Managing growth risks
 
-> Discover [real business transformation stories](https://dr-khaledalmohamad.com/#success) to learn how structured strategic planning and execution help companies expand profitably, navigate challenges, and build long-term market leadership.
+> Discover [real business transformation stories](https://dr-khaledalmohamad.com/proof-insights/#success) to learn how structured strategic planning and execution help companies expand profitably, navigate challenges, and build long-term market leadership.
 
 ### 1. How Does Strategic Growth Planning Align Business Goals and Resources?
 
@@ -267,7 +267,7 @@ A structured approach helps organizations select the right opportunities, alloca
 
 > Turn your growth strategy into an actionable implementation roadmap.
 >
-> Explore [strategic advisory and executive training programs](https://dr-khaledalmohamad.com/#training) designed to translate business objectives into long-term market success.
+> Explore [strategic advisory and executive training programs](https://dr-khaledalmohamad.com/expertise/#training) designed to translate business objectives into long-term market success.
 
 ## Conclusion: Building a Business Growth Strategy That Creates Lasting Value
 

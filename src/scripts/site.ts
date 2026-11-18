@@ -4,6 +4,42 @@
   const lang = html.getAttribute('lang') || 'en';
   const isRTL = html.getAttribute('dir') === 'rtl';
 
+  const legacyHomeHashTargets: Record<string, string> = {
+    'executive-roles': 'expertise',
+    services: 'expertise',
+    training: 'expertise',
+    ventures: 'ventures',
+    about: 'about',
+    stanford: 'proof-insights',
+    books: 'proof-insights',
+    success: 'proof-insights',
+    'video-testimonials': 'proof-insights',
+    'professional-portfolio': 'proof-insights',
+  };
+
+  function normalizePath(pathname: string) {
+    if (pathname === '/ar') return '/ar/';
+    return pathname;
+  }
+
+  function maybeRedirectLegacyHomeHash() {
+    const pathname = normalizePath(window.location.pathname);
+    const isEnHome = pathname === '/';
+    const isArHome = pathname === '/ar/';
+    if (!isEnHome && !isArHome) return;
+
+    const hashId = window.location.hash.replace(/^#/, '');
+    if (!hashId || hashId === 'home' || hashId === 'contact') return;
+
+    const page = legacyHomeHashTargets[hashId];
+    if (!page) return;
+
+    const prefix = isArHome ? '/ar' : '';
+    window.location.replace(`${prefix}/${page}/#${hashId}`);
+  }
+
+  maybeRedirectLegacyHomeHash();
+
   function scrollToHash(hash: string): boolean {
     if (!hash || hash.length <= 1) return false;
     const target = document.querySelector(hash);
@@ -208,8 +244,27 @@
     });
   }
 
+  if (window.location.hash) {
+    window.requestAnimationFrame(() => {
+      scrollToHash(window.location.hash);
+    });
+  }
+
   // Scroll spy
-  const sectionIds = ['home', 'executive-roles', 'ventures', 'services', 'training', 'about', 'books', 'success', 'video-testimonials', 'contact', 'stanford'];
+  const sectionIds = [
+    'home',
+    'executive-roles',
+    'ventures',
+    'services',
+    'training',
+    'about',
+    'books',
+    'success',
+    'video-testimonials',
+    'professional-portfolio',
+    'contact',
+    'stanford',
+  ];
   const navLinks = Array.prototype.slice.call(document.querySelectorAll('#site-header nav a'));
   const sections = sectionIds
     .map((id) => document.getElementById(id))
@@ -224,9 +279,14 @@
       if (!visible) return;
 
       navLinks.forEach((link) => {
+        if (link.getAttribute('aria-current') === 'page') return;
         const href = link.getAttribute('href') || '';
-        const targetId = href.includes('#') ? href.split('#')[1] : href;
-        link.setAttribute('data-active', targetId === visible.target.id);
+        if (!href.includes('#')) {
+          link.setAttribute('data-active', 'false');
+          return;
+        }
+        const targetId = href.split('#')[1] || '';
+        link.setAttribute('data-active', targetId === visible.target.id ? 'true' : 'false');
       });
     },
     { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.25, 0.5, 1] }

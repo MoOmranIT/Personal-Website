@@ -1,0 +1,84 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import ScrollProgress from '../components/ScrollProgress.astro';
+import Footer from '../components/Footer.astro';
+import BackToTop from '../components/BackToTop.astro';
+import { siteConfig } from '../scripts/siteConfig';
+import { alternateLanguageHref, canonicalForPage, type NavPageKey } from '../scripts/pageRoutes';
+
+interface Props {
+  lang: 'en' | 'ar';
+  currentPage: NavPageKey;
+  title: string;
+  description?: string;
+  ogDescription?: string;
+  twitterDescription?: string;
+  canonical: string;
+  xDefaultHref?: string;
+  translations: Record<string, unknown>;
+  languageSwitcherHref?: string;
+  blogHref?: string;
+}
+
+const {
+  lang,
+  currentPage,
+  title,
+  description,
+  ogDescription,
+  twitterDescription,
+  canonical,
+  xDefaultHref = canonicalForPage('en', currentPage, siteConfig.url),
+  translations,
+  languageSwitcherHref,
+  blogHref,
+} = Astro.props;
+
+const dir = lang === 'ar' ? 'rtl' : 'ltr';
+const switchHref = languageSwitcherHref ?? alternateLanguageHref(lang, currentPage);
+const blogLink = blogHref ?? (lang === 'ar' ? '/ar/blog/' : '/blog/');
+---
+
+<BaseLayout
+  title={title}
+  description={description ?? ''}
+  ogDescription={ogDescription ?? description ?? ''}
+  twitterDescription={twitterDescription ?? description ?? ''}
+  lang={lang}
+  dir={dir}
+  canonical={canonical}
+  xDefaultHref={xDefaultHref}
+  translations={{
+    en: { href: canonicalForPage('en', currentPage, siteConfig.url) },
+    ar: { href: canonicalForPage('ar', currentPage, siteConfig.url) },
+  }}
+>
+  <slot name="head" slot="head" />
+  <ScrollProgress />
+  <Header
+    translations={translations.nav as Record<string, string>}
+    currentLang={lang}
+    currentPage={currentPage}
+    languageSwitcherHref={switchHref}
+    blogHref={blogLink}
+    isBlog={currentPage === 'blog'}
+  />
+  <main id="main" class="relative">
+    <slot />
+  </main>
+  <Footer translations={translations} lang={lang} currentPage={currentPage} />
+  <a
+    href={siteConfig.contact.whatsapp}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={lang === 'ar' ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}
+    class:list={[
+      'float-wa fixed bottom-6 z-50 w-16 h-16 rounded-full bg-[#25D366] flex items-center justify-center text-3xl shadow-2xl hover:scale-110 transition-transform',
+      lang === 'ar' ? 'left-6' : 'right-6',
+    ]}
+  >
+    💬
+  </a>
+  <BackToTop lang={lang} />
+</BaseLayout>

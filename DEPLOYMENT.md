@@ -22,6 +22,12 @@ This creates a `dist/` directory containing:
 - `dist/client/` — static assets and pre-rendered HTML
 - `dist/server/` — server entrypoint
 
+`npm start` runs `scripts/remove-stale-prerendered-routes.mjs` before the Node server. That script deletes **obsolete prerendered HTML folders** under `dist/client/blog/` (removed experimental slugs and retired long URL variants) and **obsolete static files** such as the retired training PDF path, so static files cannot override SSR/redirect behavior on hosts that serve `dist/client` for matching paths.
+
+After deploying new training PDFs, **delete** any leftover `downloads/dr-khaled-al-mohammad-executive-training-profile.pdf` on the server filesystem if an older release copied it into `dist/client/downloads/`. The Astro 301 redirect applies only when that stale file is absent or the Node app handles the route before static fallthrough.
+
+**Always use `npm start` in production**, not a static-only document root, unless you have confirmed stale blog HTML is absent.
+
 ## Environment Variables
 
 No environment variables are required. The site uses direct contact links (WhatsApp, email, phone, office) configured in `src/scripts/siteConfig.ts`.
@@ -55,7 +61,7 @@ https://dr-khaledalmohamad.com/
 
 Configure your DNS and hosting platform to:
 1. Serve the site over HTTPS.
-2. Redirect non-www to www (or vice versa) at the platform level if desired.
+2. **Canonical host:** `https://dr-khaledalmohamad.com` (non-www). Permanently redirect `http://`, `www.`, and `http://www.` to the HTTPS non-www host, preserving the path. Avoid redirect chains where possible.
 3. Ensure HTTP requests are redirected to HTTPS.
 
 The exact redirect configuration depends on your hosting platform:

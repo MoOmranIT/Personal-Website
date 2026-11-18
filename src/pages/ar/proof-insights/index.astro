@@ -1,0 +1,32 @@
+---
+export const prerender = true;
+
+import SitePage from '../../../layouts/SitePage.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Stanford from '../../../components/Stanford.astro';
+import Books from '../../../components/Books.astro';
+import SuccessStories from '../../../components/SuccessStories.astro';
+import VideoTestimonials from '../../../components/VideoTestimonials.astro';
+import ProfessionalPortfolio from '../../../components/ProfessionalPortfolio.astro';
+import { siteConfig } from '../../../scripts/siteConfig';
+import { resolvePageSeo } from '../../../scripts/pageSeo';
+import { ar } from '../../../i18n/ar';
+
+const seo = resolvePageSeo('ar', 'proof-insights');
+---
+
+<SitePage
+  lang="ar"
+  currentPage="proof-insights"
+  title={seo.title}
+  description={seo.description}
+  canonical={`${siteConfig.url}ar/proof-insights/`}
+  translations={ar}
+>
+  <PageHero title={seo.h1} subtitle="الاعتمادات، الكتب، قصص النجاح، والمعرض الاحترافي." />
+  <Stanford translations={ar} />
+  <Books translations={ar} lang="ar" />
+  <SuccessStories translations={ar} lang="ar" />
+  <VideoTestimonials translations={ar} lang="ar" />
+  <ProfessionalPortfolio translations={ar} lang="ar" />
+</SitePage>

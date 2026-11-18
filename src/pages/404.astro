@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BackToTop from '../components/BackToTop.astro';
+import ScrollProgress from '../components/ScrollProgress.astro';
+import NotFoundContent from '../components/NotFoundContent.astro';
+import { siteConfig } from '../scripts/siteConfig';
+import { en } from '../i18n/en';
+import { ar } from '../i18n/ar';
+
+const pathname = Astro.url.pathname;
+const isAr = pathname === '/ar' || pathname.startsWith('/ar/');
+const lang = isAr ? 'ar' : 'en';
+const dir = isAr ? 'rtl' : 'ltr';
+const translations = isAr ? ar : en;
+const pageTitle = isAr ? 'الصفحة غير موجودة' : 'Page Not Found';
+const switchHref = isAr ? '/' : '/ar/';
+
+Astro.response.status = 404;
+---
+
+<BaseLayout
+  title={`${pageTitle} | Dr. Khaled Al Mohammad`}
+  description={isAr ? 'الصفحة المطلوبة غير متوفرة.' : 'The requested page could not be found.'}
+  lang={lang}
+  dir={dir}
+  canonical={`${siteConfig.url}${pathname.replace(/^\//, '')}`}
+  translations={{ en: { href: siteConfig.url }, ar: { href: `${siteConfig.url}ar/` } }}
+>
+  <ScrollProgress />
+  <Header
+    translations={translations.nav}
+    currentLang={lang}
+    currentPage="home"
+    languageSwitcherHref={switchHref}
+    blogHref={isAr ? '/ar/blog/' : '/blog/'}
+  />
+  <main id="main">
+    <NotFoundContent lang={lang} />
+  </main>
+  <Footer translations={translations} lang={lang} currentPage="home" />
+  <BackToTop lang={lang} />
+</BaseLayout>

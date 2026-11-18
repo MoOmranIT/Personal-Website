@@ -70,6 +70,15 @@ const trackRecordLabels = lang === 'ar'
 
 const ctaText = t.cta || 'Download Training Profile';
 
+const trainingDownloadHref =
+  lang === 'ar'
+    ? '/downloads/dr-khaled-al-mohammad-training-profile-ar.pdf'
+    : '/downloads/dr-khaled-al-mohammad-training-profile-en.pdf';
+const trainingDownloadName =
+  lang === 'ar'
+    ? 'dr-khaled-al-mohammad-training-profile-ar.pdf'
+    : 'dr-khaled-al-mohammad-training-profile-en.pdf';
+
 const galleryImages = [
   { src: 'training-featured-room.webp', width: 1280, height: 774, alt: 'Training session inside the room' },
   { src: 'training-classroom-session.webp', width: 1080, height: 574, alt: 'Dr. Khaled addressing participants seated in a training classroom' },
@@ -184,8 +193,8 @@ const galleryImages = [
 
     <div class="text-center reveal">
       <a
-        href="/downloads/dr-khaled-al-mohammad-executive-training-profile.pdf"
-        download="Dr-Khaled-Al-Mohammad-Executive-Training-Profile.pdf"
+        href={trainingDownloadHref}
+        download={trainingDownloadName}
         class="btn-navy btn-sheen inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-base shadow-lg"
       >
         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

@@ -197,7 +197,7 @@ A continuous improvement process that supports evidence-based decisions, better 
 
 > Bridge the Gap Between Planning and Results: Don't let your growth plan stall during execution.
 >
-> Discover [tailored strategic advisory and corporate performance services](https://dr-khaledalmohamad.com/#services) to transform your strategic goals into scalable, long-term commercial success.
+> Discover [tailored strategic advisory and corporate performance services](https://dr-khaledalmohamad.com/expertise/#services) to transform your strategic goals into scalable, long-term commercial success.
 
 ## How to Choose the Right Growth Strategy Framework
 
@@ -260,7 +260,7 @@ These are general patterns rather than fixed rules, as the right approach also d
 
 > 💡 Make Data-Driven Growth Decisions: Don't rely on guesswork when selecting your expansion path.
 >
-> Discover [tailored business development and strategic framework training](https://dr-khaledalmohamad.com/#training) to evaluate market readiness and structure your business for long-term scalability.
+> Discover [tailored business development and strategic framework training](https://dr-khaledalmohamad.com/expertise/#training) to evaluate market readiness and structure your business for long-term scalability.
 
 ## What Should a Business Growth Plan Include?
 

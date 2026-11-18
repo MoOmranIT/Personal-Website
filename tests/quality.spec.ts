@@ -42,12 +42,8 @@ test.describe('Responsive + console QA across viewports', () => {
         await page.waitForTimeout(700);
 
         await expect(page.locator('html')).toHaveAttribute('dir', locale.dir);
-        for (const id of ['home', 'services', 'about', 'books', 'success', 'contact']) {
+        for (const id of ['home', 'intro', 'home-previews', 'contact']) {
           await expect(page.locator(`#${id}`)).toBeAttached();
-        }
-        if (locale.label === 'EN') {
-          await expect(page.locator('#training')).toBeAttached();
-          await expect(page.locator('#video-testimonials')).toBeAttached();
         }
 
         // No horizontal scroll (document width should not exceed viewport)
@@ -92,7 +88,7 @@ test.describe('Interaction QA', () => {
   });
 
   test('success story modal opens with hero image and closes on Escape', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/proof-insights/');
     const card = page.locator('.flip-card').first();
     await card.hover();
     const openBtn = card.locator('.story-open-btn');
@@ -148,7 +144,7 @@ test.describe('Interaction QA', () => {
       }
     });
 
-    await page.goto('/');
+    await page.goto('/expertise/');
     const images = page.locator('#training .training-gallery img');
     await expect(images).toHaveCount(5);
 

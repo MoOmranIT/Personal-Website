@@ -1,0 +1,100 @@
+---
+interface Props {
+  lang?: 'en' | 'ar';
+}
+
+const { lang = 'en' } = Astro.props;
+const isAr = lang === 'ar';
+const prefix = isAr ? '/ar' : '';
+
+const copy = isAr
+  ? {
+      introBadge: 'مستشار أعمال في دبي',
+      introHeading: 'استشارات استراتيجية مبنية على خبرة تنفيذية حقيقية',
+      introBody:
+        'أعمل عند تقاطع الاستراتيجية والنمو والتسويق والقيادة، أساعد المؤسسات على تحويل التحديات إلى فرص قابلة للقياس. استكشف الصفحات أدناه للتعمق في الخبرات والمشاريع والإنجازات.',
+      cards: [
+        {
+          title: 'الخبرات',
+          body: 'المناصب التنفيذية، الخدمات الاستشارية، وبرامج التدريب التنفيذي.',
+          href: `${prefix}/expertise/`,
+          cta: 'عرض الخبرات',
+        },
+        {
+          title: 'المشاريع',
+          body: 'منظومة AI Brains ومنتجات Kaveo وAIRIS وHOLORISER وMotorK.',
+          href: `${prefix}/ventures/`,
+          cta: 'استكشف المشاريع',
+        },
+        {
+          title: 'الإنجازات والرؤى',
+          body: 'الاعتمادات، الكتب، قصص النجاح، والشهادات المصوّرة.',
+          href: `${prefix}/proof-insights/`,
+          cta: 'اطلع على الإنجازات',
+        },
+      ],
+      aboutCta: 'من أنا',
+      aboutHref: `${prefix}/about/`,
+    }
+  : {
+      introBadge: 'Dubai Business Consultant',
+      introHeading: 'Strategic consulting grounded in executive experience',
+      introBody:
+        'I work at the intersection of strategy, growth, marketing, and leadership—helping organizations turn complex challenges into clear direction and measurable results. Explore the pages below for depth on expertise, ventures, and proof of impact.',
+      cards: [
+        {
+          title: 'Expertise',
+          body: 'Executive & advisory roles, consulting services, and executive education programs.',
+          href: `${prefix}/expertise/`,
+          cta: 'View expertise',
+        },
+        {
+          title: 'Ventures',
+          body: 'The AI Brains ecosystem and products including Kaveo, AIRIS, HOLORISER, and MotorK.',
+          href: `${prefix}/ventures/`,
+          cta: 'Explore ventures',
+        },
+        {
+          title: 'Proof & Insights',
+          body: 'Credentials, published books, success stories, and video testimonials.',
+          href: `${prefix}/proof-insights/`,
+          cta: 'See proof & insights',
+        },
+      ],
+      aboutCta: 'About Me',
+      aboutHref: `${prefix}/about/`,
+    };
+---
+
+<section id="intro" class="py-16 sm:py-20 bg-white relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="max-w-3xl reveal">
+      <span class="text-xs uppercase tracking-[.3em] text-slate-400 mb-3 block">{copy.introBadge}</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-navy mb-6">{copy.introHeading}</h2>
+      <p class="text-slate-600 text-lg leading-relaxed">{copy.introBody}</p>
+      <a
+        href={copy.aboutHref}
+        class="inline-flex items-center gap-2 mt-8 text-navy font-semibold hover:text-gold transition-colors"
+      >
+        {copy.aboutCta}
+        <span aria-hidden="true">{isAr ? '←' : '→'}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="home-previews" class="py-16 sm:py-20 bg-slate-50">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+      {copy.cards.map((card, index) => (
+        <article class={`reveal delay-${index + 1} bg-white rounded-2xl p-8 ring-1 ring-slate-100 shadow-sm flex flex-col`}>
+          <h3 class="text-xl font-bold text-navy mb-3">{card.title}</h3>
+          <p class="text-slate-600 text-sm leading-relaxed flex-1">{card.body}</p>
+          <a href={card.href} class="mt-6 btn-outline inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-semibold">
+            {card.cta}
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

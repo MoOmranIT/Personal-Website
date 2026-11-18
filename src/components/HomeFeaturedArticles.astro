@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import FeaturedBlogSlider from './blog/FeaturedBlogSlider.astro';
+
+interface Props {
+  lang: 'en' | 'ar';
+}
+
+const { lang } = Astro.props;
+const isAr = lang === 'ar';
+
+const posts = await getCollection('blog', ({ data }) => data.lang === lang && !data.draft);
+const sliderArticles = [...posts]
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 3);
+
+const heading = isAr ? 'أحدث المقالات والرؤى' : 'Latest Articles & Insights';
+const blogHref = isAr ? '/ar/blog/' : '/blog/';
+const blogCta = isAr ? 'استعرض جميع المقالات' : 'Explore All Articles';
+const labels = isAr
+  ? { read: 'اقرأ المقال', indicator: 'عرض المقال المميز' }
+  : { read: 'Read Article', indicator: 'Show featured article' };
+---
+
+{sliderArticles.length > 0 && (
+  <section
+    id="latest-articles"
+    class="home-featured-articles py-16 sm:py-20 bg-white relative overflow-hidden"
+    aria-labelledby="home-featured-articles-heading"
+  >
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="home-featured-articles__heading-row reveal">
+        <div>
+          <span class="home-featured-articles__eyebrow">{isAr ? 'المدونة' : 'INSIGHTS'}</span>
+          <h2 id="home-featured-articles-heading" class="home-featured-articles__title">
+            {heading}
+          </h2>
+        </div>
+        <a href={blogHref} class="home-featured-articles__blog-link">
+          {blogCta}
+          <span aria-hidden="true">{isAr ? '←' : '→'}</span>
+        </a>
+      </div>
+      <div class="home-featured-articles__slider reveal delay-2">
+        <FeaturedBlogSlider
+          articles={sliderArticles}
+          lang={lang}
+          labels={labels}
+          autoplayIntervalMs={3000}
+          showControls={true}
+          layoutVariant="home"
+        />
+      </div>
+      <p class="home-featured-articles__sr-list visually-hidden">
+        {sliderArticles.map((article) => (
+          <a href={`${isAr ? '/ar/blog' : '/blog'}/${article.data.slug}/`}>{article.data.title}</a>
+        ))}
+      </p>
+    </div>
+  </section>
+)}
+
+<style>
+  .home-featured-articles__heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .home-featured-articles__eyebrow {
+    display: block;
+    color: #b28700;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .home-featured-articles__title {
+    margin: 0.55rem 0 0;
+    color: #0b1c39;
+    font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .home-featured-articles__blog-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #0b1c39;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .home-featured-articles__blog-link span {
+    color: #c59c07;
+  }
+
+  .home-featured-articles__blog-link:hover {
+    color: #8d6a16;
+  }
+
+  [dir='rtl'] .home-featured-articles__heading-row {
+    flex-direction: row-reverse;
+  }
+
+  [dir='rtl'] .home-featured-articles__heading-row > div {
+    text-align: right;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

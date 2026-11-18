@@ -1,0 +1,136 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from '@playwright/test';
+
+const SITE_ORIGIN = 'https://dr-khaledalmohamad.com';
+
+const NEW_ARTICLES = [
+  {
+    path: '/blog/what-does-a-business-growth-consultant-do/',
+    title: 'What Does a Business Growth Consultant Do? A Strategic Guide for Business Leaders',
+    tables: 2,
+    tableRows: [6, 6],
+    scenario: true,
+    hasImage: true,
+    imageFile: 'business-growth-consultant-strategic-guide.webp',
+    inlineSrc: '/images/business-growth-consultant-strategic-guide.webp',
+    numberedHeading: '1. Identify Barriers to Business Growth',
+    faqNumbered: ['2. What Should I Expect From Business Growth Consulting?', '3. How Do You Choose the Right Growth Consultant?'],
+  },
+  {
+    path: '/blog/business-scaling-readiness/',
+    title: 'How to Know If Your Business Is Ready to Scale: A Practical Growth Readiness Guide',
+    tables: 1,
+    tableRows: [7],
+    scenario: false,
+    hasImage: true,
+    imageFile: 'hero-dr-khaled.webp',
+    inlineSrc: '/images/hero-dr-khaled-800.webp',
+    numberedHeading: '7. Clear Market Expansion Opportunities',
+    faqNumbered: ['2. What Are the Biggest Risks of Scaling a Business?', '3. Can a Small Business Scale Without External Funding?'],
+  },
+];
+
+const EN_ARTICLE_PATHS = [
+  '/blog/business-growth-strategy/',
+  '/blog/how-to-build-business-growth-strategy/',
+  '/blog/what-does-a-business-growth-consultant-do/',
+  '/blog/business-scaling-readiness/',
+];
+
+const LEGACY_FRAGMENT_PATTERN = /dr-khaledalmohamad\.com\/#(services|training|success|stanford|books|ventures|about|executive-roles|professional-portfolio|home)\b/i;
+
+test.describe('New English long-form articles', () => {
+  for (const article of NEW_ARTICLES) {
+    test(`${article.path} renders with SEO, tables, and structure`, async ({ page, request }) => {
+      const response = await request.get(article.path);
+      expect(response.status()).toBe(200);
+      await page.goto(article.path);
+      await expect(page.locator('.blog-article-page h1')).toHaveText(article.title);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/);
+      await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/i);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE_ORIGIN}${article.path}`);
+      const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
+      const posting = jsonLd.find((entry) => entry.includes('"@type":"BlogPosting"'));
+      expect(posting).toBeTruthy();
+      expect(posting!).toContain('"inLanguage":"en"');
+      if (article.hasImage) {
+        expect(posting!).toContain('"image":');
+        expect(posting!).toContain(article.imageFile);
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+          'content',
+          `https://dr-khaledalmohamad.com/images/${article.imageFile}`,
+        );
+        await expect(page.locator('.blog-article-inline-image img')).toHaveAttribute('src', article.inlineSrc);
+      }
+
+      await expect(page.locator('.blog-article-table')).toHaveCount(article.tables);
+      const tables = page.locator('.blog-article-table');
+      for (let i = 0; i < article.tableRows.length; i++) {
+        const rowCount = await tables.nth(i).locator('tr').count();
+        expect(rowCount).toBe(article.tableRows[i]);
+      }
+
+      if (article.scenario) {
+        await expect(page.locator('.blog-article-scenario')).toHaveCount(1);
+        await expect(page.locator('#market-entry-scenario-label')).toHaveText('Market Entry Scenario');
+      }
+
+      await expect(page.locator('.blog-article-body h3', { hasText: article.numberedHeading })).toHaveCount(1);
+      for (const faq of article.faqNumbered) {
+        await expect(page.locator('.blog-article-body h3', { hasText: faq })).toHaveCount(1);
+      }
+
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(1);
+    });
+  }
+
+  test('English blog lists all four published articles in the grid', async ({ page }) => {
+    await page.goto('/blog/');
+    await expect(page.locator('.blog-card')).toHaveCount(4);
+    for (const path of EN_ARTICLE_PATHS) {
+      await expect(page.locator(`.blog-card a[href="${path}"]`)).toHaveCount(1);
+    }
+    await expect(page.locator('.blog-card-media--editorial')).toHaveCount(0);
+    await expect(page.locator('.blog-card img[src="/images/business-growth-consultant-strategic-guide.webp"]')).toHaveCount(1);
+    await expect(page.locator('.blog-card img[src="/images/hero-dr-khaled.webp"]')).toHaveCount(1);
+  });
+
+  test('blog sitemap lists eleven published articles', async ({ request }) => {
+    const xml = await (await request.get('/blog-sitemap.xml')).text();
+    expect(xml.match(/<url>/g)?.length).toBe(11);
+    for (const path of EN_ARTICLE_PATHS) {
+      expect(xml).toContain(`${SITE_ORIGIN}${path}`);
+    }
+  });
+
+  test('four English articles contain no legacy homepage fragment internal links', () => {
+    const dir = path.join(process.cwd(), 'src/content/blog/en');
+    const files = fs.readdirSync(dir).filter((name) => name.endsWith('.md'));
+    expect(files.length).toBe(4);
+    for (const file of files) {
+      const content = fs.readFileSync(path.join(dir, file), 'utf8');
+      expect(content, file).not.toMatch(LEGACY_FRAGMENT_PATTERN);
+    }
+  });
+
+  test('scaling article success-story links target proof insights', async ({ page }) => {
+    await page.goto('/blog/business-scaling-readiness/');
+    await expect(page.locator('a[href="/proof-insights/#success"]')).toHaveCount(2);
+  });
+
+  test('featured slider renders article imagery without editorial fallbacks', async ({ page }) => {
+    await page.goto('/blog/');
+    await expect(page.locator('[data-featured-slider] .blog-featured-media--editorial')).toHaveCount(0);
+    await expect(page.locator('[data-featured-slider] img[src="/images/business-growth-consultant-strategic-guide.webp"]')).toHaveCount(1);
+    await expect(page.locator('[data-featured-slider] img[src="/images/hero-dr-khaled.webp"]')).toHaveCount(1);
+  });
+
+  test('scaling article inline portrait keeps face framing styles', async ({ page }) => {
+    await page.goto('/blog/business-scaling-readiness/');
+    await expect(page.locator('.blog-article-inline-image--portrait img')).toHaveAttribute('width', '1013');
+    await expect(page.locator('.blog-article-inline-image--portrait img')).toHaveAttribute('height', '1024');
+    await expect(page.locator('.blog-article-inline-image--portrait img')).not.toHaveAttribute('fetchpriority', 'high');
+  });
+});

@@ -7,8 +7,12 @@ interface Props {
 }
 
 const { articles, lang } = Astro.props;
-const featured = articles.filter((article) => article.data.featured).sort((a, b) => (a.data.featuredOrder || 99) - (b.data.featuredOrder || 99)).slice(0, 3);
-const regular = articles.filter((article) => !article.data.featured).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const byDate = [...articles].sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const featuredMarked = articles
+  .filter((article) => article.data.featured)
+  .sort((a, b) => (a.data.featuredOrder || 99) - (b.data.featuredOrder || 99));
+const sliderArticles = (featuredMarked.length > 0 ? featuredMarked : byDate).slice(0, 3);
+const regular = byDate;
 const labels = lang === 'ar'
   ? { read: 'اقرأ المقال', more: 'اقرأ المزيد', indicator: 'عرض المقال المميز' }
   : { read: 'Read Article', more: 'Read more', indicator: 'Show featured article' };
@@ -16,7 +20,7 @@ const labels = lang === 'ar'
 
 <main id="main" class="blog-page" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
   <div class="blog-landing-shell">
-    <FeaturedBlogSlider articles={featured} lang={lang} labels={labels} />
+    <FeaturedBlogSlider articles={sliderArticles} lang={lang} labels={labels} />
 
     <section class="blog-grid-section" aria-labelledby="blog-grid-heading">
       <div class="blog-grid-heading-row">
@@ -28,7 +32,26 @@ const labels = lang === 'ar'
       <div class="blog-grid">
         {regular.map((article) => (
           <article class="blog-card reveal">
-            <div class="blog-card-media">{article.data.image && <img src={article.data.image} alt={article.data.imageAlt} width="800" height="520" loading="lazy" decoding="async" srcset={article.data.imageVariants?.map((variant: any) => `${variant.src} ${variant.width}w`).join(', ') || undefined} sizes={article.data.imageVariants ? '(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(50vw - 1.5rem), 420px' : undefined} />}</div>
+            <div class:list={['blog-card-media', { 'blog-card-media--editorial': !article.data.image }]}>
+              {article.data.image ? (
+                <img
+                  src={article.data.image}
+                  alt={article.data.imageAlt}
+                  width={article.data.imageWidth ?? 800}
+                  height={article.data.imageHeight ?? 520}
+                  loading="lazy"
+                  decoding="async"
+                  style={article.data.imageObjectPosition ? `object-position: ${article.data.imageObjectPosition}` : undefined}
+                  srcset={article.data.imageVariants?.map((variant: any) => `${variant.src} ${variant.width}w`).join(', ') || undefined}
+                  sizes={article.data.imageVariants ? '(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(50vw - 1.5rem), 420px' : undefined}
+                />
+              ) : (
+                <div class="blog-card-editorial-fallback" aria-hidden="true">
+                  <span class="blog-card-editorial-eyebrow">{lang === 'ar' ? 'مقال' : 'Article'}</span>
+                  <span class="blog-card-editorial-title">{article.data.title}</span>
+                </div>
+              )}
+            </div>
             <div class="blog-card-body">
               <span class="blog-card-category">{article.data.category}</span>
               <h2>{article.data.title}</h2>
@@ -53,6 +76,10 @@ const labels = lang === 'ar'
   .blog-card:hover { transform: translateY(-3px); }
   .blog-card-media { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.15rem; background: #e7edf3; }
   .blog-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .blog-card-media--editorial { background: linear-gradient(135deg, #0b1c39 0%, #132a4f 52%, #1c3a66 100%); border: 1px solid rgba(197, 156, 7, 0.2); }
+  .blog-card-editorial-fallback { display: flex; height: 100%; flex-direction: column; justify-content: flex-end; gap: .65rem; padding: 1.35rem 1.25rem; color: #fff; }
+  .blog-card-editorial-eyebrow { color: #c59c07; font-size: .62rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+  .blog-card-editorial-title { color: #f8fafc; font-size: clamp(1rem, 2.2vw, 1.15rem); font-weight: 700; line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .blog-card:hover .blog-card-media img { transform: scale(1.02); }
   .blog-card-body { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; margin: -1rem .75rem 0; padding: 1.25rem 1.35rem 1.35rem; border: 1px solid rgba(11, 28, 57, .06); border-radius: 1rem; background: #fff; box-shadow: 0 14px 30px -28px rgba(11, 28, 57, .7); }
   .blog-card-category { color: #b28700; font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }

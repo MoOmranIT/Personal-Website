@@ -40,6 +40,8 @@ const {
 const currentLocale = lang === 'ar' ? siteConfig.seo.ar.locale : siteConfig.seo.en.locale;
 const alternateLocale = lang === 'ar' ? siteConfig.seo.en.locale : siteConfig.seo.ar.locale;
 const socialImage = image.startsWith('http') ? image : `${siteConfig.url}${image.replace(/^\//, '')}`;
+const descriptionText = description?.trim() ?? '';
+const hasMetaDescription = descriptionText.length > 0;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -162,7 +164,7 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="theme-color" content="#0b1c39" />
-    <meta name="description" content={description} />
+    {hasMetaDescription && <meta name="description" content={descriptionText} />}
     <meta name="keywords" content="business consultant Dubai, strategic consulting UAE, Dr Khaled Al Mohammad, marketing consultant Dubai, business development expert, growth strategy consultant, executive trainer UAE, consumer behavior specialist" />
     <meta name="author" content={siteConfig.author} />
     <meta name="robots" content={`${robots}, max-image-preview:large`} />
@@ -173,7 +175,7 @@ const jsonLd = {
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={ogDescription} />
+    {hasMetaDescription && <meta property="og:description" content={ogDescription?.trim() || descriptionText} />}
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={currentLocale} />
     <meta property="og:locale:alternate" content={alternateLocale} />
@@ -182,7 +184,7 @@ const jsonLd = {
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={twitterDescription} />
+    {hasMetaDescription && <meta name="twitter:description" content={twitterDescription?.trim() || descriptionText} />}
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
