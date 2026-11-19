@@ -5,6 +5,7 @@ import SitePage from '../../layouts/SitePage.astro';
 import PageHero from '../../components/PageHero.astro';
 import About from '../../components/About.astro';
 import Audience from '../../components/Audience.astro';
+import ProfessionalPortfolio from '../../components/ProfessionalPortfolio.astro';
 import { siteConfig } from '../../scripts/siteConfig';
 import { resolvePageSeo } from '../../scripts/pageSeo';
 import { en } from '../../i18n/en';
@@ -23,4 +24,5 @@ const seo = resolvePageSeo('en', 'about');
   <PageHero title={seo.h1} />
   <About translations={en} lang="en" />
   <Audience translations={en} lang="en" />
+  <ProfessionalPortfolio translations={en} lang="en" />
 </SitePage>

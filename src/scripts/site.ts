@@ -14,7 +14,7 @@
     books: 'proof-insights',
     success: 'proof-insights',
     'video-testimonials': 'proof-insights',
-    'professional-portfolio': 'proof-insights',
+    'professional-portfolio': 'about',
   };
 
   function normalizePath(pathname: string) {
@@ -39,6 +39,17 @@
   }
 
   maybeRedirectLegacyHomeHash();
+
+  function maybeRedirectStaleProofPortfolioHash() {
+    const pathname = normalizePath(window.location.pathname);
+    const hashId = window.location.hash.replace(/^#/, '');
+    if (hashId !== 'professional-portfolio') return;
+    if (pathname !== '/proof-insights/' && pathname !== '/ar/proof-insights/') return;
+    const prefix = pathname.startsWith('/ar') ? '/ar' : '';
+    window.location.replace(`${prefix}/about/#professional-portfolio`);
+  }
+
+  maybeRedirectStaleProofPortfolioHash();
 
   function scrollToHash(hash: string): boolean {
     if (!hash || hash.length <= 1) return false;

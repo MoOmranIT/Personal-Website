@@ -10,6 +10,10 @@ test.describe('Custom bilingual 404', () => {
     await expect(page.locator('h1')).toHaveText('Page Not Found');
     await expect(page.locator('a', { hasText: 'Back to Home' })).toHaveAttribute('href', '/');
     await expect(page.locator('a', { hasText: 'Explore Articles' })).toHaveAttribute('href', '/blog/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   });
 
   test('unknown Arabic URL returns HTTP 404 with Arabic copy', async ({ page, request }) => {
@@ -21,6 +25,10 @@ test.describe('Custom bilingual 404', () => {
     await expect(page.locator('h1')).toHaveText('الصفحة غير موجودة');
     await expect(page.locator('a', { hasText: 'العودة للرئيسية' })).toHaveAttribute('href', '/ar/');
     await expect(page.locator('a', { hasText: 'تصفح المقالات' })).toHaveAttribute('href', '/ar/blog/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   });
 
   test('legacy article redirects and removed slugs remain intact', async ({ request }) => {

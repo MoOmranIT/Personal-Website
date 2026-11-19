@@ -144,7 +144,7 @@ test.describe('Header navigation', () => {
     await expect(page.locator('#dropdown-proof a[href="/proof-insights/#books"]')).toBeAttached();
     await expect(page.locator('#dropdown-proof a[href="/proof-insights/#success"]')).toBeAttached();
     await expect(page.locator('#dropdown-proof a[href="/proof-insights/#video-testimonials"]')).toBeAttached();
-    await expect(page.locator('#dropdown-proof a[href="/proof-insights/#professional-portfolio"]')).toBeAttached();
+    await expect(page.locator('#dropdown-proof a[href="/about/#professional-portfolio"]')).toBeAttached();
   });
 
   test('Escape inside a dropdown link closes it and restores focus to the trigger', async ({ page }) => {

@@ -64,37 +64,315 @@ const copy = isAr
       aboutCta: 'About Me',
       aboutHref: `${prefix}/about/`,
     };
+
+const cardNumbers = ['01', '02', '03'];
 ---
 
-<section id="intro" class="py-16 sm:py-20 bg-white relative overflow-hidden">
+<section
+  id="intro"
+  class="home-journey relative overflow-hidden bg-gradient-to-b from-white via-white to-slate-50/90 py-14 sm:py-16"
+  data-home-journey
+  data-lang={lang}
+>
   <div class="max-w-7xl mx-auto px-5 sm:px-8">
-    <div class="max-w-3xl reveal">
-      <span class="text-xs uppercase tracking-[.3em] text-slate-400 mb-3 block">{copy.introBadge}</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-navy mb-6">{copy.introHeading}</h2>
-      <p class="text-slate-600 text-lg leading-relaxed">{copy.introBody}</p>
-      <a
-        href={copy.aboutHref}
-        class="inline-flex items-center gap-2 mt-8 text-navy font-semibold hover:text-gold transition-colors"
-      >
+  <div class="home-journey__accent-line" data-journey-accent aria-hidden="true"></div>
+
+  <div class="home-journey__intro grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:items-end">
+    <div class="home-journey__intro-copy">
+      <span class="home-journey__badge">{copy.introBadge}</span>
+      <h2 class="home-journey__heading" data-journey-heading>{copy.introHeading}</h2>
+    </div>
+    <div class="home-journey__intro-aside">
+      <p class="home-journey__body" data-journey-body>{copy.introBody}</p>
+      <a href={copy.aboutHref} class="home-journey__about-cta" data-journey-cta>
         {copy.aboutCta}
-        <span aria-hidden="true">{isAr ? '←' : '→'}</span>
+        <span class="home-journey__about-arrow" aria-hidden="true">{isAr ? '←' : '→'}</span>
       </a>
     </div>
   </div>
-</section>
 
-<section id="home-previews" class="py-16 sm:py-20 bg-slate-50">
-  <div class="max-w-7xl mx-auto px-5 sm:px-8">
-    <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+  <div id="home-previews" class="home-journey__destinations">
+    <div class="home-journey__motif" data-journey-motif aria-hidden="true"></div>
+    <div class="home-journey__cards">
       {copy.cards.map((card, index) => (
-        <article class={`reveal delay-${index + 1} bg-white rounded-2xl p-8 ring-1 ring-slate-100 shadow-sm flex flex-col`}>
-          <h3 class="text-xl font-bold text-navy mb-3">{card.title}</h3>
-          <p class="text-slate-600 text-sm leading-relaxed flex-1">{card.body}</p>
-          <a href={card.href} class="mt-6 btn-outline inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-semibold">
+        <a href={card.href} class="home-journey-card" data-journey-card>
+          <span class="home-journey-card__number" aria-hidden="true">{cardNumbers[index]}</span>
+          <h3 class="home-journey-card__title">{card.title}</h3>
+          <p class="home-journey-card__body">{card.body}</p>
+          <span class="home-journey-card__cta">
             {card.cta}
-          </a>
-        </article>
+            <span class="home-journey-card__arrow" aria-hidden="true">{isAr ? '←' : '→'}</span>
+          </span>
+        </a>
       ))}
     </div>
   </div>
+  </div>
 </section>
+
+<script>
+  import '../scripts/homeLandingMotion.ts';
+</script>
+
+<style>
+  .home-journey__accent-line {
+    width: 4.5rem;
+    height: 2px;
+    margin-bottom: 1.25rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b28700, #c59c07);
+    transform-origin: left center;
+  }
+
+  [dir='rtl'] .home-journey__accent-line {
+    transform-origin: right center;
+  }
+
+  .home-journey__badge {
+    display: inline-block;
+    color: #94a3b8;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .home-journey__heading {
+    margin: 0.65rem 0 0;
+    color: #0b1c39;
+    font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+    font-weight: 700;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .home-journey__body {
+    margin: 0;
+    color: #475569;
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .home-journey__about-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+    color: #0b1c39;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s ease, gap 0.2s ease;
+  }
+
+  .home-journey__about-cta:hover,
+  .home-journey__about-cta:focus-visible {
+    color: #8d6a16;
+    gap: 0.6rem;
+  }
+
+  .home-journey__about-arrow {
+    color: #c59c07;
+    transition: transform 0.2s ease;
+  }
+
+  .home-journey__about-cta:hover .home-journey__about-arrow,
+  .home-journey__about-cta:focus-visible .home-journey__about-arrow {
+    transform: translateX(3px);
+  }
+
+  [dir='rtl'] .home-journey__about-cta:hover .home-journey__about-arrow,
+  [dir='rtl'] .home-journey__about-cta:focus-visible .home-journey__about-arrow {
+    transform: translateX(-3px);
+  }
+
+  .home-journey__destinations {
+    position: relative;
+    margin-top: 2.25rem;
+    padding-top: 1.5rem;
+  }
+
+  .home-journey__motif {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 1px;
+    transform-origin: left center;
+    background: linear-gradient(
+      90deg,
+      rgba(197, 156, 7, 0),
+      rgba(197, 156, 7, 0.55) 35%,
+      rgba(197, 156, 7, 0.55) 65%,
+      rgba(197, 156, 7, 0)
+    );
+  }
+
+  [dir='rtl'] .home-journey__motif {
+    transform-origin: right center;
+  }
+
+  .home-journey__cards {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .home-journey__cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+  }
+
+  .home-journey-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 1.6rem 1.5rem 1.4rem;
+    border: 1px solid rgba(11, 28, 57, 0.08);
+    border-radius: 1.25rem;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 10px 28px -24px rgba(11, 28, 57, 0.55);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  .home-journey-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline: 1.25rem;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b28700, #c59c07);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [dir='rtl'] .home-journey-card::before {
+    transform-origin: right center;
+  }
+
+  .home-journey-card:hover,
+  .home-journey-card:focus-visible {
+    transform: translateY(-5px);
+    border-color: rgba(197, 156, 7, 0.35);
+    box-shadow: 0 18px 34px -22px rgba(11, 28, 57, 0.45);
+    outline: none;
+  }
+
+  .home-journey-card:hover::before,
+  .home-journey-card:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .home-journey-card__number {
+    color: #c59c07;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+  }
+
+  .home-journey-card__title {
+    margin: 0.55rem 0 0;
+    color: #0b1c39;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .home-journey-card__body {
+    margin: 0.65rem 0 0;
+    color: #64748b;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .home-journey-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.15rem;
+    color: #0b1c39;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: gap 0.2s ease, color 0.2s ease;
+  }
+
+  .home-journey-card__arrow {
+    color: #c59c07;
+    transition: transform 0.2s ease;
+  }
+
+  .home-journey-card:hover .home-journey-card__cta,
+  .home-journey-card:focus-visible .home-journey-card__cta {
+    color: #8d6a16;
+    gap: 0.55rem;
+  }
+
+  .home-journey-card:hover .home-journey-card__arrow,
+  .home-journey-card:focus-visible .home-journey-card__arrow {
+    transform: translateX(3px);
+  }
+
+  [dir='rtl'] .home-journey-card:hover .home-journey-card__arrow,
+  [dir='rtl'] .home-journey-card:focus-visible .home-journey-card__arrow {
+    transform: translateX(-3px);
+  }
+
+  .home-journey-card:focus-visible {
+    box-shadow: 0 0 0 3px rgba(197, 156, 7, 0.35);
+  }
+
+  .home-journey--motion [data-journey-accent] {
+    transform: scaleX(0);
+    opacity: 0.35;
+  }
+
+  .home-journey--motion [data-journey-heading],
+  .home-journey--motion [data-journey-body],
+  .home-journey--motion [data-journey-cta],
+  .home-journey--motion [data-journey-motif],
+  .home-journey--motion [data-journey-card] {
+    opacity: 0;
+  }
+
+  .home-journey--motion [data-journey-heading] {
+    transform: translateY(20px);
+  }
+
+  .home-journey--motion [data-journey-body],
+  .home-journey--motion [data-journey-cta] {
+    transform: translateY(16px);
+  }
+
+  .home-journey--motion [data-journey-motif] {
+    transform: scaleX(0);
+  }
+
+  .home-journey--motion [data-journey-card] {
+    transform: translateY(12px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-journey-card,
+    .home-journey__about-cta,
+    .home-journey-card::before {
+      transition: none;
+    }
+
+    .home-journey--motion [data-journey-heading],
+    .home-journey--motion [data-journey-body],
+    .home-journey--motion [data-journey-cta],
+    .home-journey--motion [data-journey-motif],
+    .home-journey--motion [data-journey-card],
+    .home-journey--motion [data-journey-accent] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

@@ -19,6 +19,8 @@ interface Props {
   languageSwitcherHref?: string;
   robots?: string;
   xDefaultHref?: string;
+  /** Genuine HTTP error pages: omit canonical, robots, hreflang, and site JSON-LD. */
+  errorPage?: boolean;
 }
 
 const {
@@ -34,7 +36,8 @@ const {
   translations,
   languageSwitcherHref,
   robots = 'index, follow',
-  xDefaultHref
+  xDefaultHref,
+  errorPage = false,
 } = Astro.props;
 
 const currentLocale = lang === 'ar' ? siteConfig.seo.ar.locale : siteConfig.seo.en.locale;
@@ -167,16 +170,16 @@ const jsonLd = {
     {hasMetaDescription && <meta name="description" content={descriptionText} />}
     <meta name="keywords" content="business consultant Dubai, strategic consulting UAE, Dr Khaled Al Mohammad, marketing consultant Dubai, business development expert, growth strategy consultant, executive trainer UAE, consumer behavior specialist" />
     <meta name="author" content={siteConfig.author} />
-    <meta name="robots" content={`${robots}, max-image-preview:large`} />
+    {!errorPage && <meta name="robots" content={`${robots}, max-image-preview:large`} />}
     <meta name="geo.region" content="AE-DU" />
     <meta name="geo.placename" content="Dubai, United Arab Emirates" />
     <meta name="geo.position" content="25.2048;55.2708" />
     <meta name="ICBM" content="25.2048, 55.2708" />
-    <link rel="canonical" href={canonical} />
+    {!errorPage && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     {hasMetaDescription && <meta property="og:description" content={ogDescription?.trim() || descriptionText} />}
-    <meta property="og:url" content={canonical} />
+    {!errorPage && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={currentLocale} />
     <meta property="og:locale:alternate" content={alternateLocale} />
     <meta property="og:site_name" content={siteConfig.name + ' — Business Consultant'} />
@@ -192,14 +195,14 @@ const jsonLd = {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
-    {translations && translations.en && (
+    {!errorPage && translations && translations.en && (
       <link rel="alternate" hreflang="en" href={translations.en.href} />
     )}
-    {translations && translations.ar && (
+    {!errorPage && translations && translations.ar && (
       <link rel="alternate" hreflang="ar" href={translations.ar.href} />
     )}
-    <link rel="alternate" hreflang="x-default" href={xDefaultHref ?? siteConfig.url} />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {!errorPage && <link rel="alternate" hreflang="x-default" href={xDefaultHref ?? siteConfig.url} />}
+    {!errorPage && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <slot name="head" />
   </head>
   <body class="font-sans text-ink antialiased" data-lang={lang}>

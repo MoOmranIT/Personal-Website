@@ -39,7 +39,7 @@ export const legacyHomeHashTargets: Record<string, NavPageKey> = {
   books: 'proof-insights',
   success: 'proof-insights',
   'video-testimonials': 'proof-insights',
-  'professional-portfolio': 'proof-insights',
+  'professional-portfolio': 'about',
 };
 
 export function resolveLegacyHomeHash(lang: 'en' | 'ar', hashId: string): string | null {

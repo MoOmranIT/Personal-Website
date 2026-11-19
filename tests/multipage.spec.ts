@@ -55,6 +55,8 @@ for (const { path, h1 } of MAIN_PAGES_AR) {
   await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).hash).toBe('/expertise/#services');
   await page.goto('/ar/#books');
   await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).hash).toBe('/ar/proof-insights/#books');
+  await page.goto('/#professional-portfolio');
+  await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).hash).toBe('/about/#professional-portfolio');
 });
 
 test('expertise sections and footer links use standalone URLs', async ({ page }) => {

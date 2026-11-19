@@ -341,7 +341,7 @@ For instance, Dr. Khaled Al Mohammad's professional background combines:
 * Business development
 * Training
 
-Backed by over 18 years of experience in business development and strategic marketing, which is clearly demonstrated in his published [professional profile](https://dr-khaledalmohamad.com/proof-insights/#professional-portfolio) and proven track record in business development.
+Backed by over 18 years of experience in business development and strategic marketing, which is clearly demonstrated in his published [professional profile](https://dr-khaledalmohamad.com/about/#professional-portfolio) and proven track record in business development.
 
 ## How Do You Measure the Value of a Growth Consultant?
 

@@ -1,13 +1,19 @@
 import { expect, test } from '@playwright/test';
 
+const CONSULTANT_APPROVED_META =
+  'Stuck at the same growth stage? See how a Business Growth Consultant turns strategic priorities into measurable results and helps you choose the right advisor.';
+
+const CONSULTANT_EXCERPT_FALLBACK =
+  'A business growth consultant helps organizations identify barriers to growth, evaluate commercial opportunities, and make strategic decisions that improve business performance and support long-term development.';
+
 const ARTICLES = [
   {
     path: '/blog/what-does-a-business-growth-consultant-do/',
     seoTitle: 'Business Growth Consultant Guide: When & Why to Hire One',
     pageTitle: 'Business Growth Consultant Guide: When & Why to Hire One | Dr. Khaled Al Mohammad',
     h1: 'What Does a Business Growth Consultant Do? A Strategic Guide for Business Leaders',
-    metaDescription:
-      'Stuck at the same growth stage? See how a Business Growth Consultant turns strategic priorities into measurable results and helps you choose the right advisor.',
+    metaDescription: CONSULTANT_APPROVED_META,
+    rejectedMetaDescriptionFragments: ['from audits to execution', CONSULTANT_EXCERPT_FALLBACK],
     ogImage: 'https://dr-khaledalmohamad.com/images/business-growth-consultant-strategic-guide.webp',
   },
   {
@@ -32,6 +38,11 @@ test.describe('Approved SEO metadata — new English articles', () => {
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', article.metaDescription);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', article.metaDescription);
       await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content', article.metaDescription);
+      if ('rejectedMetaDescriptionFragments' in article && article.rejectedMetaDescriptionFragments) {
+        for (const fragment of article.rejectedMetaDescriptionFragments) {
+          await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content', new RegExp(fragment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        }
+      }
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', article.pageTitle);
       await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', article.pageTitle);
       await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/i);

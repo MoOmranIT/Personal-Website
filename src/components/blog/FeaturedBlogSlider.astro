@@ -25,8 +25,9 @@ const {
   class:list={['blog-featured', { 'blog-featured--home': layoutVariant === 'home' }]}
   data-featured-slider
   data-lang={lang}
+  data-layout-variant={layoutVariant}
   data-autoplay-interval={autoplayIntervalMs}
-  data-pause-on-hover={layoutVariant === 'home' ? 'true' : 'false'}
+  data-pause-on-hover={layoutVariant === 'home' ? 'false' : 'false'}
   aria-label={lang === 'ar' ? 'المقالات المميزة' : 'Featured articles'}
 >
   <div class="blog-featured-slides">
@@ -62,22 +63,41 @@ const {
     ))}
   </div>
   {showControls && articles.length > 1 && (
-    <div class="blog-featured-controls" aria-hidden="false">
+  <div class="blog-featured-controls" aria-hidden="false">
+    <button
+      type="button"
+      class="blog-featured-control blog-featured-control--prev"
+      data-featured-prev
+      aria-label={lang === 'ar' ? 'المقال السابق' : 'Previous article'}
+    >
+      <span aria-hidden="true">{lang === 'ar' ? '›' : '‹'}</span>
+    </button>
+    <button
+      type="button"
+      class="blog-featured-control blog-featured-control--next"
+      data-featured-next
+      aria-label={lang === 'ar' ? 'المقال التالي' : 'Next article'}
+    >
+      <span aria-hidden="true">{lang === 'ar' ? '‹' : '›'}</span>
+    </button>
+  </div>
+  )}
+  {layoutVariant === 'home' && articles.length > 1 && (
+    <div class="blog-featured-autoplay-bar">
+      <div class="blog-featured-progress" role="presentation" aria-hidden="true">
+        <span class="blog-featured-progress__fill" data-featured-progress-fill></span>
+      </div>
       <button
         type="button"
-        class="blog-featured-control blog-featured-control--prev"
-        data-featured-prev
-        aria-label={lang === 'ar' ? 'المقال السابق' : 'Previous article'}
+        class="blog-featured-autoplay-toggle"
+        data-featured-autoplay-toggle
+        data-state="playing"
+        aria-pressed="false"
+        aria-label={lang === 'ar' ? 'إيقاف التمرير التلقائي' : 'Pause automatic slideshow'}
       >
-        <span aria-hidden="true">{lang === 'ar' ? '›' : '‹'}</span>
-      </button>
-      <button
-        type="button"
-        class="blog-featured-control blog-featured-control--next"
-        data-featured-next
-        aria-label={lang === 'ar' ? 'المقال التالي' : 'Next article'}
-      >
-        <span aria-hidden="true">{lang === 'ar' ? '‹' : '›'}</span>
+        <span class="blog-featured-autoplay-toggle__icon blog-featured-autoplay-toggle__icon--pause" aria-hidden="true">❚❚</span>
+        <span class="blog-featured-autoplay-toggle__icon blog-featured-autoplay-toggle__icon--play" aria-hidden="true">▶</span>
+        <span class="blog-featured-autoplay-toggle__label">{lang === 'ar' ? 'إيقاف' : 'Pause'}</span>
       </button>
     </div>
   )}
@@ -89,72 +109,13 @@ const {
 </section>
 
 <script>
-  const sliders = document.querySelectorAll<HTMLElement>('[data-featured-slider]');
-  sliders.forEach((slider) => {
-    if (slider.dataset.featuredSliderInit === 'true') return;
-    slider.dataset.featuredSliderInit = 'true';
-
-    const slides = [...slider.querySelectorAll<HTMLElement>('[data-featured-slide]')];
-    const indicators = [...slider.querySelectorAll<HTMLButtonElement>('[data-featured-indicator]')];
-    const prev = slider.querySelector<HTMLButtonElement>('[data-featured-prev]');
-    const next = slider.querySelector<HTMLButtonElement>('[data-featured-next]');
-    const intervalMs = Number(slider.dataset.autoplayInterval || 3000);
-    if (slides.length < 2) {
-      slider.dataset.featuredSliderReady = 'true';
-      return;
-    }
-
-    let active = 0;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    let paused = false;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const show = (index: number) => {
-      active = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => {
-        const selected = i === active;
-        slide.classList.toggle('is-active', selected);
-        slide.setAttribute('aria-hidden', selected ? 'false' : 'true');
-      });
-      indicators.forEach((indicator, i) => {
-        const selected = i === active;
-        indicator.classList.toggle('is-active', selected);
-        indicator.setAttribute('aria-selected', selected ? 'true' : 'false');
-      });
-    };
-
-    const stop = () => {
-      if (timer) clearInterval(timer);
-      timer = undefined;
-    };
-    const start = () => {
-      stop();
-      if (!reduced && !paused && document.visibilityState === 'visible') {
-        timer = setInterval(() => show(active + 1), intervalMs);
-      }
-    };
-
-    indicators.forEach((indicator, index) => indicator.addEventListener('click', () => { show(index); start(); }));
-    prev?.addEventListener('click', () => { show(active - 1); start(); });
-    next?.addEventListener('click', () => { show(active + 1); start(); });
-    if (slider.dataset.pauseOnHover === 'true') {
-      slider.addEventListener('mouseenter', () => { paused = true; stop(); });
-      slider.addEventListener('mouseleave', () => { paused = false; start(); });
-    }
-    slider.addEventListener('focusin', () => { paused = true; stop(); });
-    slider.addEventListener('focusout', (event) => {
-      if (!slider.contains(event.relatedTarget as Node | null)) { paused = false; start(); }
-    });
-    document.addEventListener('visibilitychange', start);
-    slider.dataset.featuredSliderReady = 'true';
-    start();
-  });
+  import '../../scripts/featuredBlogSlider.ts';
 </script>
 
 <style>
   .blog-featured { position: relative; height: clamp(34rem, 37vw, 38rem); }
   .blog-featured-slides { display: grid; height: clamp(34rem, 37vw, 38rem); min-height: 0; }
-  .blog-featured-slide { grid-area: 1 / 1; display: grid; min-width: 0; min-height: 0; height: 100%; grid-template-columns: .85fr 1.15fr; gap: clamp(1.25rem, 3vw, 3.5rem); overflow: hidden; border-radius: 2rem; background: radial-gradient(ellipse at 88% 112%, rgba(70, 117, 226, .92) 0%, rgba(86, 132, 231, .68) 24%, rgba(86, 132, 231, 0) 61%), linear-gradient(135deg, #f6fbfd 0%, #e9f4f8 48%, #cfe0ee 100%); opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(14px); transition: opacity .52s ease, visibility .52s ease, transform .52s ease; }
+  .blog-featured-slide { grid-area: 1 / 1; display: grid; min-width: 0; min-height: 0; height: 100%; grid-template-columns: .85fr 1.15fr; gap: clamp(1.25rem, 3vw, 3.5rem); overflow: hidden; border-radius: 2rem; background: radial-gradient(ellipse at 88% 112%, rgba(70, 117, 226, .92) 0%, rgba(86, 132, 231, .68) 24%, rgba(86, 132, 231, 0) 61%), linear-gradient(135deg, #f6fbfd 0%, #e9f4f8 48%, #cfe0ee 100%); opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(14px); transition: opacity .55s cubic-bezier(.22,1,.36,1), visibility .55s ease, transform .55s cubic-bezier(.22,1,.36,1); }
   .blog-featured-slide.is-active { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); z-index: 1; }
   .blog-featured-copy { display: flex; min-width: 0; min-height: 0; flex-direction: column; justify-content: center; overflow: hidden; padding: clamp(1.5rem, 3vw, 3rem) clamp(2.25rem, 5vw, 5rem); color: #0b1c39; }
   .blog-category { color: #b28700; font-size: .7rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
@@ -175,6 +136,16 @@ const {
   .blog-featured-control:hover { transform: translateY(-1px); background: #fff; }
   .blog-featured-control:focus-visible { outline: 2px solid #c59c07; outline-offset: 3px; }
   .blog-featured--home { margin-top: 0; }
+  .blog-featured-autoplay-bar { position: absolute; bottom: 3.35rem; inset-inline: clamp(1.5rem, 4vw, 3rem); z-index: 3; display: flex; align-items: center; gap: .75rem; pointer-events: none; }
+  .blog-featured-progress { flex: 1; height: 2px; overflow: hidden; border-radius: 999px; background: rgba(11, 28, 57, 0.08); }
+  .blog-featured-progress__fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b28700, #c59c07); transform-origin: left center; transform: scaleX(0); }
+  [dir='rtl'] .blog-featured-progress__fill { transform-origin: right center; }
+  .blog-featured-autoplay-toggle { pointer-events: auto; display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .25rem .65rem; border: 1px solid rgba(11, 28, 57, 0.12); border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #0b1c39; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
+  .blog-featured-autoplay-toggle:focus-visible { outline: 2px solid #c59c07; outline-offset: 2px; }
+  .blog-featured-autoplay-toggle__icon { font-size: .65rem; line-height: 1; color: #b28700; }
+  .blog-featured-autoplay-toggle__icon--play { display: none; }
+  .blog-featured--autoplay-paused .blog-featured-autoplay-toggle__icon--pause { display: none; }
+  .blog-featured--autoplay-paused .blog-featured-autoplay-toggle__icon--play { display: inline; }
   .blog-featured-indicators { position: absolute; bottom: 1.25rem; left: 50%; z-index: 2; display: flex; justify-content: center; gap: .6rem; transform: translateX(-50%); }
   .blog-featured-indicators button { width: 1.25rem; height: .375rem; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .55); cursor: pointer; transition: background-color .2s ease, width .2s ease; }
   .blog-featured-indicators button.is-active { width: 3.1rem; background: rgba(255, 255, 255, .98); }
@@ -200,7 +171,12 @@ const {
     .blog-visual-cta { min-height: 3rem; margin-top: 1.5rem; padding-inline: 1.4rem; }
     .blog-featured-indicators { bottom: .8rem; }
   }
+  @keyframes featured-autoplay-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .blog-featured-slide, .blog-featured-indicators button, .blog-visual-cta { transition: none; }
+    .blog-featured-progress__fill { transform: scaleX(1); animation: none !important; }
   }
 </style>

@@ -21,12 +21,13 @@ const EN_SLIDES = latestSlugs('en', 3);
 const AR_SLIDES = latestSlugs('ar', 3);
 
 test.describe('Homepage featured articles', () => {
-  test('English homepage shows three latest articles with 3s autoplay', async ({ page }) => {
+  test('English homepage shows three latest articles with 5s autoplay', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#home-featured-articles-heading')).toHaveText('Latest Articles & Insights');
     await expect(page.locator('#latest-articles .home-featured-articles__blog-link')).toHaveAttribute('href', '/blog/');
     const slider = page.locator('#latest-articles [data-featured-slider]');
-    await expect(slider).toHaveAttribute('data-autoplay-interval', '3000');
+    await expect(slider).toHaveAttribute('data-autoplay-interval', '5000');
+    await expect(slider).toHaveAttribute('data-pause-on-hover', 'false');
     await expect(slider.locator('[data-featured-slide]')).toHaveCount(3);
     await expect(slider.locator('[data-featured-prev]')).toBeVisible();
     for (const slug of EN_SLIDES) {
@@ -34,7 +35,7 @@ test.describe('Homepage featured articles', () => {
     }
     await expect(slider).toHaveAttribute('data-featured-slider-ready', 'true');
     await expect(slider.locator('[data-featured-slide="0"]')).toHaveClass(/is-active/);
-    await page.waitForTimeout(3200);
+    await page.waitForTimeout(5200);
     await expect(slider.locator('[data-featured-slide="1"]')).toHaveClass(/is-active/);
   });
 

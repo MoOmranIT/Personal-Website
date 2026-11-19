@@ -5,7 +5,6 @@ import Footer from '../components/Footer.astro';
 import BackToTop from '../components/BackToTop.astro';
 import ScrollProgress from '../components/ScrollProgress.astro';
 import NotFoundContent from '../components/NotFoundContent.astro';
-import { siteConfig } from '../scripts/siteConfig';
 import { en } from '../i18n/en';
 import { ar } from '../i18n/ar';
 
@@ -21,12 +20,11 @@ Astro.response.status = 404;
 ---
 
 <BaseLayout
+  errorPage
   title={`${pageTitle} | Dr. Khaled Al Mohammad`}
   description={isAr ? 'الصفحة المطلوبة غير متوفرة.' : 'The requested page could not be found.'}
   lang={lang}
   dir={dir}
-  canonical={`${siteConfig.url}${pathname.replace(/^\//, '')}`}
-  translations={{ en: { href: siteConfig.url }, ar: { href: `${siteConfig.url}ar/` } }}
 >
   <ScrollProgress />
   <Header

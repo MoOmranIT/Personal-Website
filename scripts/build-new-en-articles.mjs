@@ -144,7 +144,7 @@ const enrichArticle1 = (body) => {
 
   out = out.replace(
     /which is clearly demonstrated in his published professional profile and proven track record in business development\./,
-    `which is clearly demonstrated in his published ${link('professional profile', '/proof-insights/#professional-portfolio')} and proven track record in business development.`,
+    `which is clearly demonstrated in his published ${link('professional profile', '/about/#professional-portfolio')} and proven track record in business development.`,
   );
 
   out = out.replace(
