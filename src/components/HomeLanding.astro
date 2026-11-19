@@ -82,12 +82,55 @@ const cardNumbers = ['01', '02', '03'];
       <span class="home-journey__badge">{copy.introBadge}</span>
       <h2 class="home-journey__heading" data-journey-heading>{copy.introHeading}</h2>
     </div>
-    <div class="home-journey__intro-aside">
-      <p class="home-journey__body" data-journey-body>{copy.introBody}</p>
-      <a href={copy.aboutHref} class="home-journey__about-cta" data-journey-cta>
-        {copy.aboutCta}
-        <span class="home-journey__about-arrow" aria-hidden="true">{isAr ? '←' : '→'}</span>
-      </a>
+    <div class="home-journey__intro-aside home-journey__intro-panel" data-journey-intro-panel>
+      <svg class="home-journey__panel-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`journey-panel-gold-${lang}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#b28700" />
+            <stop offset="45%" stop-color="#e4c55a" />
+            <stop offset="100%" stop-color="#c59c07" />
+          </linearGradient>
+        </defs>
+        <rect
+          class="home-journey__panel-border"
+          x="1"
+          y="1"
+          width="98"
+          height="98"
+          rx="7"
+          ry="7"
+          fill="none"
+          stroke="rgba(197, 156, 7, 0.28)"
+          stroke-width="0.55"
+          vector-effect="non-scaling-stroke"
+          pathLength="1"
+        />
+        <rect
+          class="home-journey__panel-tracer"
+          data-journey-panel-tracer
+          x="1"
+          y="1"
+          width="98"
+          height="98"
+          rx="7"
+          ry="7"
+          fill="none"
+          stroke={`url(#journey-panel-gold-${lang})`}
+          stroke-width="0.95"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+          pathLength="1"
+          stroke-dasharray="0.055 0.945"
+        />
+      </svg>
+      <div class="home-journey__panel-shimmer" aria-hidden="true"></div>
+      <div class="home-journey__panel-inner">
+        <p class="home-journey__body" data-journey-body>{copy.introBody}</p>
+        <a href={copy.aboutHref} class="home-journey__about-cta" data-journey-cta>
+          {copy.aboutCta}
+          <span class="home-journey__about-arrow" aria-hidden="true">{isAr ? '←' : '→'}</span>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -96,13 +139,16 @@ const cardNumbers = ['01', '02', '03'];
     <div class="home-journey__cards">
       {copy.cards.map((card, index) => (
         <a href={card.href} class="home-journey-card" data-journey-card>
-          <span class="home-journey-card__number" aria-hidden="true">{cardNumbers[index]}</span>
-          <h3 class="home-journey-card__title">{card.title}</h3>
-          <p class="home-journey-card__body">{card.body}</p>
-          <span class="home-journey-card__cta">
-            {card.cta}
-            <span class="home-journey-card__arrow" aria-hidden="true">{isAr ? '←' : '→'}</span>
-          </span>
+          <span class="home-journey-card__sheen" data-journey-sheen aria-hidden="true"></span>
+          <div class="home-journey-card__tilt" data-journey-tilt>
+            <span class="home-journey-card__number" aria-hidden="true">{cardNumbers[index]}</span>
+            <h3 class="home-journey-card__title">{card.title}</h3>
+            <p class="home-journey-card__body">{card.body}</p>
+            <span class="home-journey-card__cta">
+              {card.cta}
+              <span class="home-journey-card__arrow" aria-hidden="true">{isAr ? '←' : '→'}</span>
+            </span>
+          </div>
         </a>
       ))}
     </div>
@@ -146,11 +192,96 @@ const cardNumbers = ['01', '02', '03'];
     text-wrap: balance;
   }
 
+  .home-journey__intro-panel {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .home-journey__panel-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .home-journey__panel-tracer {
+    opacity: 0;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 0 6px rgba(197, 156, 7, 0.35));
+    transition: opacity 0.35s ease;
+  }
+
+  .home-journey__intro-panel.is-tracer-active .home-journey__panel-tracer {
+    opacity: 1;
+  }
+
+  .home-journey__panel-inner {
+    position: relative;
+    z-index: 1;
+    padding: 1.25rem 1.35rem 1.15rem;
+  }
+
+  .home-journey__panel-shimmer {
+    position: absolute;
+    inset: 1px;
+    z-index: 0;
+    border-radius: 0.9rem;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 42%,
+      rgba(197, 156, 7, 0.07) 50%,
+      rgba(255, 255, 255, 0.35) 52%,
+      transparent 58%
+    );
+    background-size: 220% 100%;
+    opacity: 0.65;
+    animation: home-journey-panel-shimmer 9s ease-in-out infinite;
+  }
+
+  @keyframes home-journey-panel-shimmer {
+    0% {
+      background-position: 120% 0;
+    }
+    50% {
+      background-position: -20% 0;
+    }
+    100% {
+      background-position: 120% 0;
+    }
+  }
+
   .home-journey__body {
     margin: 0;
     color: #475569;
     font-size: 1.05rem;
     line-height: 1.65;
+    position: relative;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home-journey__body {
+      background-image: linear-gradient(
+        100deg,
+        #475569 0%,
+        #475569 42%,
+        #5f6d82 48%,
+        rgba(197, 156, 7, 0.55) 52%,
+        #475569 58%,
+        #475569 100%
+      );
+      background-size: 240% 100%;
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: home-journey-text-glint 11s ease-in-out infinite;
+    }
+
+    .home-journey__about-cta {
+      color: #0b1c39;
+    }
   }
 
   .home-journey__about-cta {
@@ -224,18 +355,61 @@ const cardNumbers = ['01', '02', '03'];
 
   .home-journey-card {
     position: relative;
-    display: flex;
-    flex-direction: column;
+    display: block;
     min-height: 100%;
-    padding: 1.6rem 1.5rem 1.4rem;
     border: 1px solid rgba(11, 28, 57, 0.08);
     border-radius: 1.25rem;
     background: #fff;
     color: inherit;
     text-decoration: none;
     box-shadow: 0 10px 28px -24px rgba(11, 28, 57, 0.55);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    transform-style: preserve-3d;
+    perspective: 900px;
+    overflow: hidden;
   }
+
+  .home-journey-card__tilt {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 1.6rem 1.5rem 1.4rem;
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
+  .home-journey-card__sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    background: linear-gradient(
+      120deg,
+      transparent 38%,
+      rgba(197, 156, 7, 0.14) 48%,
+      rgba(255, 255, 255, 0.22) 52%,
+      transparent 62%
+    );
+    transform: translateX(-130%) skewX(-14deg);
+  }
+
+  .home-journey-card__sheen.is-active {
+    opacity: 1;
+    animation: home-journey-sheen 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes home-journey-sheen {
+  from {
+    transform: translateX(-130%) skewX(-14deg);
+  }
+  to {
+    transform: translateX(130%) skewX(-14deg);
+    opacity: 0;
+  }
+}
 
   .home-journey-card::before {
     content: '';
@@ -254,9 +428,14 @@ const cardNumbers = ['01', '02', '03'];
     transform-origin: right center;
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .home-journey:not(.home-journey--pointer-tilt) .home-journey-card:hover {
+      transform: translateY(-5px);
+    }
+  }
+
   .home-journey-card:hover,
   .home-journey-card:focus-visible {
-    transform: translateY(-5px);
     border-color: rgba(197, 156, 7, 0.35);
     box-shadow: 0 18px 34px -22px rgba(11, 28, 57, 0.45);
     outline: none;
@@ -325,7 +504,10 @@ const cardNumbers = ['01', '02', '03'];
   }
 
   .home-journey-card:focus-visible {
-    box-shadow: 0 0 0 3px rgba(197, 156, 7, 0.35);
+    box-shadow:
+      0 0 0 3px rgba(197, 156, 7, 0.48),
+      0 0 0 6px rgba(197, 156, 7, 0.14),
+      0 18px 34px -22px rgba(11, 28, 57, 0.45);
   }
 
   .home-journey--motion [data-journey-accent] {
@@ -334,8 +516,7 @@ const cardNumbers = ['01', '02', '03'];
   }
 
   .home-journey--motion [data-journey-heading],
-  .home-journey--motion [data-journey-body],
-  .home-journey--motion [data-journey-cta],
+  .home-journey--motion [data-journey-intro-panel],
   .home-journey--motion [data-journey-motif],
   .home-journey--motion [data-journey-card] {
     opacity: 0;
@@ -345,8 +526,7 @@ const cardNumbers = ['01', '02', '03'];
     transform: translateY(20px);
   }
 
-  .home-journey--motion [data-journey-body],
-  .home-journey--motion [data-journey-cta] {
+  .home-journey--motion [data-journey-intro-panel] {
     transform: translateY(16px);
   }
 
@@ -358,6 +538,34 @@ const cardNumbers = ['01', '02', '03'];
     transform: translateY(12px);
   }
 
+  .home-journey--pointer-tilt .home-journey-card__tilt {
+    will-change: transform;
+  }
+
+  @media not ((hover: hover) and (pointer: fine)) {
+    .home-journey__panel-shimmer {
+      animation: none;
+      opacity: 0.4;
+    }
+
+    .home-journey__body {
+      background: none !important;
+      -webkit-background-clip: unset !important;
+      background-clip: unset !important;
+      color: #475569 !important;
+    }
+  }
+
+  @keyframes home-journey-text-glint {
+    0%,
+    100% {
+      background-position: 100% 0;
+    }
+    50% {
+      background-position: 0% 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .home-journey-card,
     .home-journey__about-cta,
@@ -365,9 +573,26 @@ const cardNumbers = ['01', '02', '03'];
       transition: none;
     }
 
+    .home-journey-card__sheen.is-active {
+      animation: none;
+      opacity: 0;
+    }
+
+    .home-journey__panel-shimmer,
+    .home-journey__body {
+      animation: none !important;
+      background: none !important;
+      -webkit-background-clip: unset !important;
+      background-clip: unset !important;
+      color: #475569 !important;
+    }
+
+    .home-journey__panel-tracer {
+      opacity: 0 !important;
+    }
+
     .home-journey--motion [data-journey-heading],
-    .home-journey--motion [data-journey-body],
-    .home-journey--motion [data-journey-cta],
+    .home-journey--motion [data-journey-intro-panel],
     .home-journey--motion [data-journey-motif],
     .home-journey--motion [data-journey-card],
     .home-journey--motion [data-journey-accent] {
