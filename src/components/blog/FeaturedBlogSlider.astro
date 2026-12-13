@@ -153,12 +153,16 @@ const {
   [dir='rtl'] .blog-featured { direction: rtl; }
   [dir='rtl'] .blog-featured-copy { text-align: right; }
   [dir='rtl'] .blog-visual-cta { align-self: flex-start; }
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .blog-featured--home .blog-featured-copy { padding-inline-start: 3.75rem; }
+  }
   @media (max-width: 1023px) {
     .blog-featured { height: 38rem; }
     .blog-featured-slides { height: 38rem; min-height: 0; }
     .blog-featured-slide { height: 38rem; grid-template-columns: .9fr 1.1fr; }
     .blog-featured-copy { padding: 2rem; }
     .blog-featured-copy h2 { font-size: clamp(2.3rem, 5vw, 3.4rem); }
+    .blog-featured--home .blog-featured-copy { padding-inline-start: 3.75rem; padding-block-end: 5rem; }
   }
   @media (max-width: 767px) {
     .blog-featured { height: 39rem; }
@@ -170,6 +174,13 @@ const {
     .blog-featured-copy p { font-size: 1rem; line-height: 1.65; }
     .blog-visual-cta { min-height: 3rem; margin-top: 1.5rem; padding-inline: 1.4rem; }
     .blog-featured-indicators { bottom: .8rem; }
+    /* Center the arrows on the image and reserve a row below the CTA for playback. */
+    .blog-featured--home { height: 41.25rem; }
+    .blog-featured--home .blog-featured-slides,
+    .blog-featured--home .blog-featured-slide { height: 100%; }
+    .blog-featured--home .blog-featured-controls { inset-block: .75rem auto; height: 15rem; transform: none; }
+    .blog-featured--home .blog-featured-copy { padding: 1.5rem 1rem 4.5rem; }
+    .blog-featured--home .blog-featured-autoplay-bar { bottom: 2rem; }
   }
   @keyframes featured-autoplay-progress {
     from { transform: scaleX(0); }
