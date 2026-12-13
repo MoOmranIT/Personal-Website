@@ -34,6 +34,7 @@ const MAIN_PATHS = [
   '/blog/how-to-build-business-growth-strategy/',
   '/blog/what-does-a-business-growth-consultant-do/',
   '/blog/business-scaling-readiness/',
+  '/blog/organic-vs-inorganic-growth/',
   '/ar/blog/ai-brains-award/',
 ];
 

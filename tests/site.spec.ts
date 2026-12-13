@@ -7,6 +7,7 @@ const PUBLISHED_EN_ARTICLE_PATHS = [
   '/blog/how-to-build-business-growth-strategy/',
   '/blog/what-does-a-business-growth-consultant-do/',
   '/blog/business-scaling-readiness/',
+  '/blog/organic-vs-inorganic-growth/',
 ];
 
 const PUBLISHED_AR_ARTICLE_PATHS = [
@@ -30,7 +31,7 @@ test.describe('Bilingual pages', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('[data-featured-slide]')).toHaveCount(3);
     await expect(page.locator('[data-featured-indicator]')).toHaveCount(3);
-    await expect(page.locator('.blog-card')).toHaveCount(4);
+    await expect(page.locator('.blog-card')).toHaveCount(5);
     await expect(page.locator('#blog-grid-heading')).toHaveText('Browse Our Articles');
     await expect(page.locator('header nav[aria-label="Primary"] a[href="/blog/"]')).toHaveText('Blog');
     await expect(page.locator('footer a[href="/blog/"]')).toHaveText('Blog');

@@ -29,6 +29,18 @@ const NEW_ARTICLES = [
     numberedHeading: '7. Clear Market Expansion Opportunities',
     faqNumbered: ['2. What Are the Biggest Risks of Scaling a Business?', '3. Can a Small Business Scale Without External Funding?'],
   },
+  {
+    path: '/blog/organic-vs-inorganic-growth/',
+    title: "Organic vs Inorganic Growth: Which Is Right for Your Business?",
+    tables: 3,
+    tableRows: [9, 7, 7],
+    scenario: false,
+    hasImage: true,
+    imageFile: 'organic-vs-inorganic-growth.webp',
+    inlineSrc: '/images/organic-vs-inorganic-growth.webp',
+    numberedHeading: '1. Where Does Business Growth Come From?',
+    faqNumbered: ['2. Are Partnerships Considered Inorganic Growth?', '3. How Do Acquisitions Contribute to Business Growth?'],
+  },
 ];
 
 const EN_ARTICLE_PATHS = [
@@ -36,6 +48,7 @@ const EN_ARTICLE_PATHS = [
   '/blog/how-to-build-business-growth-strategy/',
   '/blog/what-does-a-business-growth-consultant-do/',
   '/blog/business-scaling-readiness/',
+  '/blog/organic-vs-inorganic-growth/',
 ];
 
 const LEGACY_FRAGMENT_PATTERN = /dr-khaledalmohamad\.com\/#(services|training|success|stanford|books|ventures|about|executive-roles|professional-portfolio|home)\b/i;
@@ -86,32 +99,53 @@ test.describe('New English long-form articles', () => {
     });
   }
 
-  test('English blog lists all four published articles in the grid', async ({ page }) => {
+  test('English blog lists all five published articles in the grid', async ({ page }) => {
     await page.goto('/blog/');
-    await expect(page.locator('.blog-card')).toHaveCount(4);
+    await expect(page.locator('.blog-card')).toHaveCount(5);
     for (const path of EN_ARTICLE_PATHS) {
       await expect(page.locator(`.blog-card a[href="${path}"]`)).toHaveCount(1);
     }
     await expect(page.locator('.blog-card-media--editorial')).toHaveCount(0);
     await expect(page.locator('.blog-card img[src="/images/business-growth-consultant-strategic-guide.webp"]')).toHaveCount(1);
     await expect(page.locator('.blog-card img[src="/images/hero-dr-khaled.webp"]')).toHaveCount(1);
+    await expect(page.locator('.blog-card img[src="/images/organic-vs-inorganic-growth.webp"]')).toHaveCount(1);
   });
 
-  test('blog sitemap lists eleven published articles', async ({ request }) => {
+  test('blog sitemap lists twelve published articles', async ({ request }) => {
     const xml = await (await request.get('/blog-sitemap.xml')).text();
-    expect(xml.match(/<url>/g)?.length).toBe(11);
+    expect(xml.match(/<url>/g)?.length).toBe(12);
     for (const path of EN_ARTICLE_PATHS) {
       expect(xml).toContain(`${SITE_ORIGIN}${path}`);
     }
   });
 
-  test('four English articles contain no legacy homepage fragment internal links', () => {
+  test('five English articles contain no legacy homepage fragment internal links', () => {
     const dir = path.join(process.cwd(), 'src/content/blog/en');
     const files = fs.readdirSync(dir).filter((name) => name.endsWith('.md'));
-    expect(files.length).toBe(4);
+    expect(files.length).toBe(5);
     for (const file of files) {
       const content = fs.readFileSync(path.join(dir, file), 'utf8');
       expect(content, file).not.toMatch(LEGACY_FRAGMENT_PATTERN);
+    }
+  });
+
+  test('organic and inorganic growth article preserves source links, image variants, and English-only route', async ({ page, request }) => {
+    await page.goto('/blog/organic-vs-inorganic-growth/');
+    const prose = page.locator('.blog-article-body');
+    await expect(prose.locator('a')).toHaveCount(6);
+    const expectedLinks = ["https://dr-khaledalmohamad.com/expertise/","https://dr-khaledalmohamad.com/blog/how-to-build-business-growth-strategy/","https://dr-khaledalmohamad.com/ventures/","https://dr-khaledalmohamad.com/blog/how-to-build-business-growth-strategy/","https://dr-khaledalmohamad.com/proof-insights/","https://dr-khaledalmohamad.com/#contact"];
+    expect(await prose.locator('a').evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href')))).toEqual(expectedLinks);
+    await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveCount(0);
+    await expect(page.locator('.blog-article-hero')).toHaveCount(0);
+    const image = prose.locator('.blog-article-inline-image img');
+    await expect(image).toHaveAttribute('alt', "Split highway leading toward a large rooted tree on the left and modern corporate buildings on the right, illustrating Organic vs Inorganic Growth strategies.");
+    await expect(image).toHaveAttribute('width', '1280');
+    await expect(image).toHaveAttribute('height', '720');
+    await expect(image).toHaveAttribute('srcset', "/images/organic-vs-inorganic-growth-480.webp 480w, /images/organic-vs-inorganic-growth-640.webp 640w, /images/organic-vs-inorganic-growth-960.webp 960w, /images/organic-vs-inorganic-growth.webp 1280w");
+    for (const asset of ["/images/organic-vs-inorganic-growth-480.webp","/images/organic-vs-inorganic-growth-640.webp","/images/organic-vs-inorganic-growth-960.webp","/images/organic-vs-inorganic-growth.webp"]) {
+      const response = await request.get(asset);
+      expect(response.status(), asset).toBe(200);
+      expect(response.headers()['content-type'], asset).toContain('image/webp');
     }
   });
 
@@ -125,6 +159,7 @@ test.describe('New English long-form articles', () => {
     await expect(page.locator('[data-featured-slider] .blog-featured-media--editorial')).toHaveCount(0);
     await expect(page.locator('[data-featured-slider] img[src="/images/business-growth-consultant-strategic-guide.webp"]')).toHaveCount(1);
     await expect(page.locator('[data-featured-slider] img[src="/images/hero-dr-khaled.webp"]')).toHaveCount(1);
+    await expect(page.locator('[data-featured-slider] img[src="/images/organic-vs-inorganic-growth.webp"]')).toHaveCount(1);
   });
 
   test('scaling article inline portrait keeps face framing styles', async ({ page }) => {

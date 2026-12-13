@@ -36,15 +36,16 @@ test.describe('English blog cleanup', () => {
   test('English blog landing shows featured slider and full article grid', async ({ page }) => {
     await page.goto('/blog/');
     await expect(page.locator('[data-featured-slide]')).toHaveCount(3);
-    await expect(page.locator('.blog-card')).toHaveCount(4);
+    await expect(page.locator('.blog-card')).toHaveCount(5);
   });
 
-  test('blog sitemap contains eleven published articles only', async ({ request }) => {
+  test('blog sitemap contains twelve published articles only', async ({ request }) => {
     const xml = await (await request.get('/blog-sitemap.xml')).text();
     const count = xml.match(/<url>/g)?.length ?? 0;
-    expect(count).toBe(11);
+    expect(count).toBe(12);
     expect(xml).toContain('/blog/business-growth-strategy/');
     expect(xml).toContain('/blog/how-to-build-business-growth-strategy/');
+    expect(xml).toContain('/blog/organic-vs-inorganic-growth/');
     expect(xml).not.toContain('ai-brains-scalable-ecosystem-award');
   });
 });

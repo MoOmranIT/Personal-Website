@@ -26,6 +26,15 @@ const ARTICLES = [
     ogImage: 'https://dr-khaledalmohamad.com/images/hero-dr-khaled.webp',
     imageObjectName: 'Dr. Khaled Al Mohammad | Business Scaling Readiness Guide',
   },
+  {
+    path: '/blog/organic-vs-inorganic-growth/',
+    seoTitle: "Organic vs Inorganic Growth: Which Strategy Fits Your Business?",
+    pageTitle: "Organic vs Inorganic Growth: Which Strategy Fits Your Business? | Dr. Khaled Al Mohammad",
+    h1: "Organic vs Inorganic Growth: Which Is Right for Your Business?",
+    metaDescription: "Compare Organic vs Inorganic Growth strategies for your business. Explore internal expansion, acquisitions, partnerships, risks, and key metrics to decide.",
+    ogImage: 'https://dr-khaledalmohamad.com/images/organic-vs-inorganic-growth.webp',
+    imageObjectName: "Organic vs Inorganic Growth Strategies",
+  },
 ];
 
 test.describe('Approved SEO metadata — new English articles', () => {

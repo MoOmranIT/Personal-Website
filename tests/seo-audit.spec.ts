@@ -42,7 +42,7 @@ test.describe('Technical SEO audit', () => {
     }
 
     expect(mainLocs).toHaveLength(12);
-    expect(blogLocs.length).toBe(11);
+    expect(blogLocs.length).toBe(12);
 
     const overlap = mainLocs.filter((url) => blogLocs.includes(url));
     expect(overlap).toEqual([]);
