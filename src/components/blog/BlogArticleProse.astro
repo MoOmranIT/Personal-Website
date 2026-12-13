@@ -71,8 +71,22 @@ const { isAr = false } = Astro.props;
     padding-inline-start: 1.5rem;
   }
 
+  /* Tailwind Preflight removes native list markers; restore them only in article prose. */
+  .blog-article-prose :global(ul) {
+    list-style: disc outside;
+  }
+
+  .blog-article-prose :global(ol) {
+    list-style: decimal outside;
+  }
+
   .blog-article-prose :global(li) {
+    display: list-item;
     margin-top: 0.55rem;
+  }
+
+  .blog-article-prose :global(li::marker) {
+    color: #8d6a16;
   }
 
   .blog-article-prose :global(blockquote) {
