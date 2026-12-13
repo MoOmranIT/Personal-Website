@@ -35,6 +35,15 @@ const ARTICLES = [
     ogImage: 'https://dr-khaledalmohamad.com/images/organic-vs-inorganic-growth.webp',
     imageObjectName: "Organic vs Inorganic Growth Strategies",
   },
+  {
+    path: '/blog/scalable-business-model/',
+    seoTitle: "How to build Scalable Business Model Structures for Growth?",
+    pageTitle: "How to build Scalable Business Model Structures for Growth? | Dr. Khaled Al Mohammad",
+    h1: "How to Build a Scalable Business Model",
+    metaDescription: "Learn how to build Scalable Business Model frameworks for your company. Explore repeatable value, unit economics, revenue structures, and key growth metrics.",
+    ogImage: 'https://dr-khaledalmohamad.com/images/scalable-business-model.webp',
+    imageObjectName: "Scalable Business Model: Repeatable Growth",
+  },
 ];
 
 test.describe('Approved SEO metadata — new English articles', () => {
