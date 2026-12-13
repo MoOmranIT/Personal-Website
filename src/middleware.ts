@@ -13,8 +13,12 @@ const CONTENT_SECURITY_POLICY = [
   'frame-ancestors \'none\''
 ].join('; ');
 
-export const onRequest = defineMiddleware(async (_, next) => {
-  const response = await next();
+export const onRequest = defineMiddleware(async ({ routePattern }, next) => {
+  // All site images are static. Keep the unused on-demand processor offline
+  // until Astro can be patched for GHSA-r3h5-4585-7x3w on the production runtime.
+  const response = routePattern === '/_image'
+    ? new Response(null, { status: 404 })
+    : await next();
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('X-Frame-Options', 'DENY');
