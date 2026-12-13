@@ -16,7 +16,7 @@ const titleSuffix = isAr ? 'د. خالد المحمد' : 'Dr. Khaled Al Mohammad
 const counterpartHref = counterpart ? `${counterpart.data.lang === 'ar' ? '/ar/blog' : '/blog'}/${counterpart.data.slug}/` : href;
 ---
 
-<article class:list={['blog-article-page', { 'blog-article-page--ar': isAr }]} dir={isAr ? 'rtl' : 'ltr'}>
+<article id="main" tabindex="-1" class:list={['blog-article-page', { 'blog-article-page--ar': isAr }]} dir={isAr ? 'rtl' : 'ltr'}>
   <div class="max-w-5xl mx-auto px-5 sm:px-8 py-24 sm:py-28">
     <a class="blog-back-link" href={href}>{isAr ? 'العودة إلى المقالات →' : '← Back to Articles'}</a>
     <header class="blog-article-header">
